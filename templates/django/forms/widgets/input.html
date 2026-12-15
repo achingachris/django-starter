@@ -1,5 +1,12 @@
-<input {% if widget.type in 'text,password,email,tel,number,url,date,time,datetime-local' %} class="form-control {{ widget.attrs.class }}" {% elif widget.type == 'checkbox' %} class="check {{ widget.attrs.class }}" {% elif widget.type == 'file' %} class="form-control {{ widget.attrs.class }}" {% else %} class="w-100 {{ widget.attrs.class }}" {% endif %}
-       type="{{ widget.type }}"
-       name="{{ widget.name }}"
-       {% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}" {% endif %}
-       {% include "django/forms/widgets/attrs.html" %} />
+{% comment %}
+  Text-like inputs get Bootstrap's form-control, checkboxes and radios shadcn-bootstrap's check / radio.
+  Other types (hidden, color, range, ...) keep only the classes given in widget.attrs.
+  type_key wraps the type in "|" so "date" does not match inside "datetime-local".
+{% endcomment %}
+{% with "|"|add:widget.type|add:"|" as type_key %}
+  <input {% if type_key in "|text|password|email|tel|number|url|search|date|time|datetime-local|month|week|file|" %} class="form-control {{ widget.attrs.class }}" {% elif widget.type == "checkbox" %} class="check {{ widget.attrs.class }}" {% elif widget.type == "radio" %} class="radio {{ widget.attrs.class }}" {% elif widget.attrs.class %} class="{{ widget.attrs.class }}" {% endif %}
+         type="{{ widget.type }}"
+         name="{{ widget.name }}"
+         {% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}" {% endif %}
+         {% include "django/forms/widgets/attrs.html" %} />
+{% endwith %}
