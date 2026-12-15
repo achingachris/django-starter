@@ -1,12 +1,13 @@
-{% extends 'error_base.html' %}
+{% extends "error_base.html" %}
 
 {% load i18n %}
 
-{% block error_details %}
-  <h1 class="fs-3xl fw-bold mb-2">{% translate "Your session has expired." %}</h1>
-  <h2 class="fs-xl mb-1">
-    {% blocktranslate trimmed %}
-      Please go back, refresh the page, and try again. If this keeps happening, contact support.
-    {% endblocktranslate %}
-  </h2>
+{% block page_title %}
+  {% translate "Session expired" %}
+{% endblock %}
+{% block error_title %}
+  {% translate "Your session has expired." %}
+{% endblock %}
+{% block error_description %}
+  {% translate "Please go back, refresh the page, and try again. If this keeps happening, contact support." %}
 {% endblock %}

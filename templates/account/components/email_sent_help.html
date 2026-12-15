@@ -7,11 +7,15 @@
   <dl class="d-flex flex-column gap-3 border-top pt-4 mb-0 small">
     <div class="d-flex flex-column">
       <dt class="fg-3 fw-normal">{% translate "Not in your inbox?" %}</dt>
-      <dd class="mb-0">{% translate "Check spam, or wait a few minutes." %}</dd>
+      <dd class="mb-0">
+        {% translate "Check spam, or wait a few minutes." %}
+      </dd>
     </div>
     <div class="d-flex flex-column">
       <dt class="fg-3 fw-normal">{% translate "Still nothing?" %}</dt>
-      <dd class="mb-0">{% translate "Get in touch and we'll help." %}</dd>
+      <dd class="mb-0">
+        {% translate "Get in touch and we'll help." %}
+      </dd>
     </div>
   </dl>
   <a class="btn btn-outline w-100" href="{% url 'account_login' %}">{% translate "Back to sign in" %}</a>

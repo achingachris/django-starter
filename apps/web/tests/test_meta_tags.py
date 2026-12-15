@@ -3,8 +3,22 @@ from unittest.mock import patch
 from django import template
 from django.test import SimpleTestCase, override_settings
 
-from apps.web.templatetags.meta_tags import get_image_url
+from apps.web.templatetags.meta_tags import get_image_url, with_site_name
 from apps.web.tests.base import TEST_STORAGES
+
+
+class WithSiteNameTestCase(SimpleTestCase):
+    META = {"NAME": "Site", "TITLE": "Site | A description"}
+
+    def test_appends_the_site_name(self):
+        self.assertEqual(with_site_name("Sign in", self.META), "Sign in | Site")
+
+    def test_strips_block_whitespace(self):
+        self.assertEqual(with_site_name("\n  Sign in\n", self.META), "Sign in | Site")
+
+    def test_empty_text_uses_the_default_title(self):
+        self.assertEqual(with_site_name("", self.META), "Site | A description")
+        self.assertEqual(with_site_name("  \n ", self.META), "Site | A description")
 
 
 class GetImageUrlFunctionTestCase(SimpleTestCase):

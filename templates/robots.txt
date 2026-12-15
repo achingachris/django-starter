@@ -1,2 +1,4 @@
 User-Agent: *
 Disallow: {% url 'admin:index' %}  # disable crawling django admin
+
+Sitemap: {{ server_url }}{% url 'web:sitemap' %}

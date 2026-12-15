@@ -1,10 +1,13 @@
-{% extends 'error_base.html' %}
+{% extends "error_base.html" %}
 
 {% load i18n %}
 
-{% block error_details %}
-  <h1 class="fs-3xl fw-bold mb-2">{% translate "Oops. Too many requests." %}</h1>
-  <h2 class="fs-xl mb-1">
-    {% translate "Try that again in a few minutes, and if you continue to have problems, let us know." %}
-  </h2>
+{% block page_title %}
+  {% translate "Too many requests" %}
+{% endblock %}
+{% block error_title %}
+  {% translate "Oops. Too many requests." %}
+{% endblock %}
+{% block error_description %}
+  {% translate "Try that again in a few minutes, and if you continue to have problems, let us know." %}
 {% endblock %}

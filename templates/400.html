@@ -1,10 +1,13 @@
-{% extends 'error_base.html' %}
+{% extends "error_base.html" %}
 
 {% load i18n %}
 
-{% block error_details %}
-  <h1 class="fs-3xl fw-bold mb-2">{% translate "Shucks. That was a bad request." %}</h1>
-  <h2 class="fs-xl mb-1">
-    {% translate "Please try again, and if you continue to get this message, contact support." %}
-  </h2>
+{% block page_title %}
+  {% translate "Bad request" %}
+{% endblock %}
+{% block error_title %}
+  {% translate "Shucks. That was a bad request." %}
+{% endblock %}
+{% block error_description %}
+  {% translate "Please try again, and if you continue to get this message, contact support." %}
 {% endblock %}

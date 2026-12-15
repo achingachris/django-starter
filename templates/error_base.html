@@ -1,24 +1,35 @@
 {% extends "base.html" %}
 
+{% load i18n %}
 {% load static %}
 
 {% comment %}
   Shared by the error pages (400-500). It extends the root base.html, not web/base.html, so the
-  API-only variant can keep these pages; use only Bootstrap 6 / shadcn-bootstrap classes here.
+  API-only variant can keep these pages; use only Bootstrap 6 / shadcn-bootstrap classes here, and no
+  web URL names (the link home is "/", which both variants serve).
+  Each page fills page_title, error_title and error_description.
 {% endcomment %}
 {% block body %}
-  <section class="container py-12">
+  <main class="container py-12">
     <div class="d-flex flex-column lg:flex-row-reverse align-items-center gap-9">
       {# >>> web #}
       <div class="flex-grow-1 w-100">
         <img class="img-fluid"
              src="{% static 'images/undraw/undraw_alert.svg' %}"
-             alt="Uh-Oh" />
+             alt="" />
       </div>
       {# <<< web #}
-      <div class="flex-grow-1 w-100">
-        {% block error_details %}{% endblock %}
+      <div class="flex-grow-1 w-100 d-flex flex-column align-items-start gap-5">
+        <div>
+          <h1 class="fs-3xl fw-bold mb-2">
+            {% block error_title %}{% endblock %}
+          </h1>
+          <p class="fs-xl fg-3 mb-0">
+            {% block error_description %}{% endblock %}
+          </p>
+        </div>
+        <a class="btn btn-solid theme-primary" href="/">{% translate "Back to home" %}</a>
       </div>
     </div>
-  </section>
+  </main>
 {% endblock %}

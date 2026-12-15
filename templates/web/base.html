@@ -8,7 +8,11 @@
     {% with project_meta|get_title:page_title as title %}
       {% with project_meta|get_description:page_description as description %}
         {% with project_meta|get_image_url:page_image as image %}
-          <title>{% block page_title %}{{ title }}{% endblock %}</title>
+          {% comment %}
+            Override page_title with the page's own name ("Sign in"): with_site_name appends the site name, and
+            falls back to the site's default title when the block is empty.
+          {% endcomment %}
+          <title>{% filter with_site_name:project_meta %}{% block page_title %}{{ page_title }}{% endblock %}{% endfilter %}</title>
           <meta name="description" content="{{ description }}" />
           <meta name="keywords" content="{{ project_meta.KEYWORDS }}" />
           <!-- Twitter Card data -->

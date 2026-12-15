@@ -3,6 +3,9 @@
 {% load i18n %}
 
 {% comment %}After the bordered sections of shadcn-bootstrap's Settings 21 block.{% endcomment %}
+{% block page_title %}
+  {% translate "Sign out" %}
+{% endblock %}
 {% block app %}
   <div class="settings-page">
     {% translate "Sign out" as settings_title %}
