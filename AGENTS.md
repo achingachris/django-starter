@@ -1,5 +1,9 @@
 # Codebase Guidelines
 
+These instructions are shared by every coding agent: Codex, Claude Code and GitHub Copilot read this file, and
+Gemini CLI reads it through `.gemini/settings.json`. Cursor reads the same rules from `.cursor/rules/*.mdc`, split
+by topic. When you change a section here, change the matching `.mdc` file too, and the other way round.
+
 ## Architecture
 
 - This is a Django project built on Python 3.14.
