@@ -3,7 +3,7 @@
 
 {% comment %}
   After shadcn-bootstrap's Settings 02 block: the avatar beside the details form, then a save row.
-  The picture uploads on its own as soon as one is chosen (script in account/profile.html).
+  The picture uploads on its own as soon as one is chosen (static/javascript/profile.js).
 {% endcomment %}
 {% translate "Profile" as settings_title %}
 {% translate "Your name, email address and profile picture." as settings_description %}
@@ -12,7 +12,13 @@
   {% csrf_token %}
   <div class="row g-5 align-items-start">
     <div class="col-12 md:col-4">
-      <div id="profile-picture" class="d-flex flex-column align-items-start gap-3">
+      <div id="profile-picture"
+           class="d-flex flex-column align-items-start gap-3"
+           data-upload-url="{% url 'users:upload_profile_image' %}"
+           data-uploading-text="{% translate 'Uploading...' %}"
+           data-failed-text="{% translate 'Upload failed!' %}"
+           data-error-text="{% translate 'Something went wrong uploading your image. Please try again.' %}"
+           data-session-error-text="{% translate 'Your session looks invalid or has expired. Please refresh the page and try again.' %}">
         <span class="avatar profile-avatar">
           <img class="avatar-img"
                src="{{ user.avatar_url }}"
@@ -21,10 +27,15 @@
         <div>
           <p class="fw-medium mb-1">{% translate "Profile picture" %}</p>
           <p class="fg-3 small mb-3">{% translate "JPG, PNG or WebP up to 5 MB. Square images work best." %}</p>
+          {# Visually hidden, not hidden: the input stays in the tab order and the label shows its focus. #}
+          <input id="profile-upload"
+                 class="visually-hidden profile-upload-input"
+                 type="file"
+                 accept="image/*" />
           <label id="profile-upload-label"
                  for="profile-upload"
-                 class="btn btn-outline btn-sm">{% translate "Change photo" %}</label>
-          <input id="profile-upload" type="file" accept="image/*" hidden />
+                 class="btn btn-outline btn-sm"
+                 aria-live="polite">{% translate "Change photo" %}</label>
         </div>
       </div>
     </div>

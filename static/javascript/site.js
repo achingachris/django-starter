@@ -76,33 +76,33 @@
   }
 
   // Custom "Install App" prompt, using the browser's beforeinstallprompt event
-  // so the app can be added to the home screen.
+  // so the app can be added to the home screen. Any button marked with
+  // `data-pwa-install` (the navbar and the dashboard both have one) shows the prompt.
   let deferredInstallPrompt = null;
+
+  const setInstallButtonsHidden = (hidden) => {
+    document.querySelectorAll('[data-pwa-install]').forEach((button) => {
+      button.hidden = hidden;
+    });
+  };
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    const installButton = document.getElementById('pwa-install-button');
-    if (installButton) {
-      installButton.hidden = false;
-    }
+    setInstallButtonsHidden(false);
   });
 
   document.addEventListener('click', (event) => {
-    if (event.target && event.target.id === 'pwa-install-button') {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.finally(() => {
-        deferredInstallPrompt = null;
-        event.target.hidden = true;
-      });
+    // closest(): the click often lands on the button's icon or label, not the button itself.
+    if (!event.target.closest('[data-pwa-install]') || !deferredInstallPrompt) {
+      return;
     }
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.finally(() => {
+      deferredInstallPrompt = null;
+      setInstallButtonsHidden(true);
+    });
   });
 
-  window.addEventListener('appinstalled', () => {
-    const installButton = document.getElementById('pwa-install-button');
-    if (installButton) {
-      installButton.hidden = true;
-    }
-  });
+  window.addEventListener('appinstalled', () => setInstallButtonsHidden(true));
 })();

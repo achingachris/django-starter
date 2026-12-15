@@ -1,7 +1,6 @@
 {% extends "web/app/app_base.html" %}
 
 {% load i18n %}
-{% load static %}
 
 {% block app %}
   <div class="d-grid gap-7">
@@ -19,31 +18,35 @@
              height="56"
              class="rounded-circle border object-fit-cover" />
         <div>
-          <span class="badge {% if not user.is_admin_role %}theme-secondary{% endif %}">{{ user.role_display }}</span>
-          <p class="fs-xs fg-3 mt-1 mb-0">{% translate "Joined" %} {{ user.date_joined|date:"M j, Y" }}</p>
+          <div class="d-flex flex-wrap gap-1">{% include "web/components/role_badges.html" with member=user %}</div>
+          <p class="fs-xs fg-3 mt-1 mb-0">
+            {% blocktranslate trimmed with date=user.date_joined|date:"M j, Y" %}
+              Joined {{ date }}
+            {% endblocktranslate %}
+          </p>
         </div>
       </div>
     </section>
     {# ---- Signature element: terminal-style status readout ---- #}
     <section class="card overflow-hidden font-monospace small">
       <div class="px-5 py-3 border-bottom bg-2 d-flex align-items-center gap-2 fg-3">
-        <span class="status-dot bg-danger"></span>
-        <span class="status-dot bg-warning"></span>
-        <span class="status-dot bg-success"></span>
+        <span class="status-dot bg-danger" aria-hidden="true"></span>
+        <span class="status-dot bg-warning" aria-hidden="true"></span>
+        <span class="status-dot bg-success" aria-hidden="true"></span>
         <span class="ms-2 fs-xs">{% translate "account status" %}</span>
       </div>
       <div class="p-5 d-grid gap-2">
         <div class="d-flex gap-3">
-          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">auth</span><span>ok — signed in as {{ user.email }}</span>
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "auth" %}</span><span>{% blocktranslate trimmed with email=user.email %}ok — signed in as {{ email }}{% endblocktranslate %}</span>
         </div>
         <div class="d-flex gap-3">
-          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">role</span><span>{{ user.role }}{% if user.is_superuser %} (superuser){% endif %}</span>
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "role" %}</span><span>{{ user.role_display }}{% if user.is_superuser %} ({% translate "superuser" %}){% endif %}</span>
         </div>
         <div class="d-flex gap-3">
-          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">email verified</span><span>{% if user.has_verified_email %}yes{% else %}<span class="fg-warning">no</span> — <a href="{% url 'account_email' %}">{% translate "verify your email" %}</a>{% endif %}</span>
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "email verified" %}</span><span>{% if user.has_verified_email %}{% translate "yes" %}{% else %}<span class="fg-warning">{% translate "no" %}</span> — <a href="{% url 'account_email' %}">{% translate "verify your email" %}</a>{% endif %}</span>
         </div>
         <div class="d-flex gap-3">
-          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">last login</span><span>{{ user.last_login|date:"M j, Y, g:i A"|default:"this is your first login" }}</span>
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "last login" %}</span><span>{% if user.last_login %}{{ user.last_login|date:"M j, Y, g:i A" }}{% else %}{% translate "this is your first login" %}{% endif %}</span>
         </div>
       </div>
     </section>
@@ -54,7 +57,7 @@
         <a href="{% url 'users:user_profile' %}"
            class="card card-link text-decoration-none fg-reset">
           <div class="card-body">
-            <i class="fa fa-user-circle fs-xl mb-2"></i>
+            <i class="fa fa-user-circle fs-xl mb-2" aria-hidden="true"></i>
             <p class="fw-semibold mb-0">{% translate "Edit profile" %}</p>
             <p class="fs-xs fg-3 mb-0">{% translate "Update your name and avatar" %}</p>
           </div>
@@ -62,17 +65,17 @@
         <a href="{% url 'account_change_password' %}"
            class="card card-link text-decoration-none fg-reset">
           <div class="card-body">
-            <i class="fa fa-key fs-xl mb-2"></i>
+            <i class="fa fa-key fs-xl mb-2" aria-hidden="true"></i>
             <p class="fw-semibold mb-0">{% translate "Change password" %}</p>
             <p class="fs-xs fg-3 mb-0">{% translate "Keep your account secure" %}</p>
           </div>
         </a>
-        <button id="pwa-install-button"
+        <button data-pwa-install
                 type="button"
                 class="card card-link text-start"
                 hidden>
           <span class="card-body d-block">
-            <i class="fa fa-download fs-xl mb-2"></i>
+            <i class="fa fa-download fs-xl mb-2" aria-hidden="true"></i>
             <span class="d-block fw-semibold">{% translate "Install app" %}</span>
             <span class="d-block fs-xs fg-3">{% translate "Add to your home screen, works offline" %}</span>
           </span>
@@ -88,7 +91,7 @@
             <p class="small fg-3 mb-0">{% translate "You have access to the full user list and role management." %}</p>
           </div>
           <a href="{% url 'web:admin_dashboard' %}"
-             class="btn btn-solid theme-primary btn-sm">{% translate "Open admin dashboard" %} →</a>
+             class="btn btn-solid theme-primary btn-sm">{% translate "Open admin dashboard" %} <span aria-hidden="true">→</span></a>
         </div>
       </section>
     {% endif %}

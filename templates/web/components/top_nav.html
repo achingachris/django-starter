@@ -104,11 +104,8 @@
           <path d="m19.07 4.93-1.41 1.41" />
         </svg>
       </button>
-      <button id="pwa-install-button"
-              class="btn btn-text btn-sm"
-              type="button"
-              hidden>
-        <i class="fa fa-download"></i>
+      <button data-pwa-install class="btn btn-text btn-sm" type="button" hidden>
+        <i class="fa fa-download" aria-hidden="true"></i>
         {% translate "Install App" %}
       </button>
       {% if not user.is_authenticated %}

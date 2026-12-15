@@ -3,7 +3,7 @@
 // fallback page) when the network is unavailable.
 
 // Bump the version to drop every cache an older worker created (see the activate handler).
-const CACHE_NAME = "chrisdevcode-cache-v3";
+const CACHE_NAME = "chrisdevcode-cache-v4";
 const OFFLINE_URL = "/offline/";
 
 const PRECACHE_URLS = [OFFLINE_URL];

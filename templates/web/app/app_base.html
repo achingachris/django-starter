@@ -7,20 +7,25 @@
 {% endblock %}
 {% block body %}
   {% block notifications %}{% endblock %}
-  <div id="htmx-error"
-       class="alert theme-danger rounded-0 position-relative pe-10"
-       role="alert"
-       hidden>
-    <div class="alert-title fw-normal">
-      {% translate "An error occurred while loading the content. Please try again." %}
+  {% comment %}
+    Shown when an htmx request on the page fails (htmx:responseError); the close button hides it again.
+  {% endcomment %}
+  <div x-data="{ show: false }" @htmx:response-error.window="show = true">
+    <div id="htmx-error"
+         class="alert theme-danger rounded-0 position-relative pe-10"
+         role="alert"
+         x-show="show"
+         x-cloak>
+      <div class="alert-title fw-normal">
+        {% translate "An error occurred while loading the content. Please try again." %}
+      </div>
+      <button type="button"
+              class="btn-close position-absolute top-0 end-0 m-2"
+              aria-label="{% translate 'Close' %}"
+              @click="show = false"></button>
     </div>
-    <button type="button"
-            class="btn-close position-absolute top-0 end-0 m-2"
-            aria-label="{% translate 'Close' %}"
-            onclick="this.closest('[role=alert]').hidden = true"></button>
   </div>
-  <div class="container py-7"
-       hx-on::response-error="document.getElementById('htmx-error').hidden = false">
+  <div class="container py-7">
     <div class="d-flex gap-7">
       <aside class="d-none lg:d-block flex-shrink-0 sticky-top align-self-start app-sidebar">
         {% block sidebar-nav %}

@@ -76,9 +76,9 @@
           <button class="btn btn-solid theme-danger btn-sm"
                   type="submit"
                   name="action_remove"
-                  data-confirm="{% translate 'Do you really want to remove the selected email address?' %}">
-            {% translate "Remove" %}
-          </button>
+                  data-confirm="{% translate 'Do you really want to remove the selected email address?' %}"
+                  x-data
+                  @click="confirm($el.dataset.confirm) || $event.preventDefault()">{% translate "Remove" %}</button>
         </div>
       </form>
     {% else %}
@@ -107,20 +107,4 @@
       </section>
     {% endif %}
   </div>
-{% endblock %}
-{% block page_js %}
-  <script>
-    (function () {
-      'use strict';
-      // Ask before removing an address; the message comes from the button's data-confirm.
-      const remove = document.querySelector('button[name="action_remove"]');
-      if (remove) {
-        remove.addEventListener('click', (event) => {
-          if (!window.confirm(remove.dataset.confirm)) {
-            event.preventDefault();
-          }
-        });
-      }
-    })();
-  </script>
 {% endblock %}

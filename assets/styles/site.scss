@@ -236,6 +236,13 @@
   width: 2.5rem;
 }
 
+// Profile picture (templates/account/components/profile_form.html): the file input is visually hidden but
+// focusable, so its "Change photo" label shows the focus ring a keyboard user tabs to.
+.profile-upload-input:focus-visible + label {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 // Sign-in, sign-up and the other allauth account pages (templates/account/base.html): a centred,
 // narrow card as in shadcn-bootstrap's Login 03 block, with an optional round icon above the title.
 .auth-panel {

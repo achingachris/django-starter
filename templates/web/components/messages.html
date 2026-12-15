@@ -1,13 +1,16 @@
+{% load i18n %}
+
 {% if messages %}
   <div class="container d-grid gap-2 mt-3">
     {% for message in messages %}
       <div class="alert position-relative pe-10 {% if message.level_tag == 'success' %}theme-success{% elif message.level_tag == 'error' %}theme-danger{% elif message.level_tag == 'warning' %}theme-warning{% else %}theme-info{% endif %} {{ message.extra_tags }}"
-           role="alert">
+           role="alert"
+           x-data>
         <div class="alert-title fw-normal">{{ message }}</div>
         <button type="button"
                 class="btn-close position-absolute top-0 end-0 m-2"
-                data-dismiss-message
-                aria-label="Close"></button>
+                @click="$root.remove()"
+                aria-label="{% translate 'Close' %}"></button>
       </div>
     {% endfor %}
   </div>
