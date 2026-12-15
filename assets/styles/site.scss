@@ -12,6 +12,40 @@
 :root {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  // Palette: Django's green (#092E20, oklch hue ~164) nudged towards teal (hue 172), a shade lighter
+  // and a little more saturated. Light mode leads with the deep pine; dark mode with a mint like
+  // Django's #44B78B. Neutrals carry a faint tint of the same hue.
+  --background: light-dark(oklch(0.995 0.003 172), oklch(0.165 0.02 172));
+  --foreground: light-dark(oklch(0.2 0.03 172), oklch(0.97 0.008 172));
+  --card: light-dark(oklch(1 0 0), oklch(0.205 0.024 172));
+  --card-foreground: light-dark(oklch(0.2 0.03 172), oklch(0.97 0.008 172));
+  --popover: light-dark(oklch(1 0 0), oklch(0.205 0.024 172));
+  --popover-foreground: light-dark(oklch(0.2 0.03 172), oklch(0.97 0.008 172));
+  --primary: light-dark(oklch(0.33 0.068 172), oklch(0.76 0.13 170));
+  --primary-foreground: light-dark(oklch(0.985 0.01 172), oklch(0.2 0.04 172));
+  --secondary: light-dark(oklch(0.955 0.018 170), oklch(0.27 0.03 172));
+  --secondary-foreground: light-dark(oklch(0.28 0.05 172), oklch(0.97 0.008 172));
+  --muted: light-dark(oklch(0.962 0.01 172), oklch(0.26 0.025 172));
+  --muted-foreground: light-dark(oklch(0.5 0.03 172), oklch(0.72 0.03 172));
+  --accent: light-dark(oklch(0.94 0.035 168), oklch(0.3 0.045 172));
+  --accent-foreground: light-dark(oklch(0.28 0.05 172), oklch(0.97 0.008 172));
+  --border: light-dark(oklch(0.91 0.014 172), oklch(1 0 0 / 10%));
+  --input: light-dark(oklch(0.91 0.014 172), oklch(1 0 0 / 15%));
+  --ring: light-dark(oklch(0.62 0.1 170), oklch(0.6 0.11 170));
+  --chart-1: light-dark(oklch(0.45 0.08 172), oklch(0.76 0.13 170));
+  --chart-2: light-dark(oklch(0.65 0.12 166), oklch(0.62 0.11 172));
+  --chart-3: light-dark(oklch(0.55 0.1 200), oklch(0.7 0.1 200));
+  --chart-4: light-dark(oklch(0.78 0.14 120), oklch(0.82 0.14 120));
+  --chart-5: light-dark(oklch(0.72 0.15 75), oklch(0.78 0.15 75));
+  --sidebar: light-dark(oklch(0.98 0.006 172), oklch(0.19 0.022 172));
+  --sidebar-foreground: light-dark(oklch(0.2 0.03 172), oklch(0.97 0.008 172));
+  --sidebar-primary: light-dark(oklch(0.33 0.068 172), oklch(0.76 0.13 170));
+  --sidebar-primary-foreground: light-dark(oklch(0.985 0.01 172), oklch(0.2 0.04 172));
+  --sidebar-accent: light-dark(oklch(0.94 0.035 168), oklch(0.3 0.045 172));
+  --sidebar-accent-foreground: light-dark(oklch(0.28 0.05 172), oklch(0.97 0.008 172));
+  --sidebar-border: light-dark(oklch(0.91 0.014 172), oklch(1 0 0 / 10%));
+  --sidebar-ring: light-dark(oklch(0.62 0.1 170), oklch(0.6 0.11 170));
 }
 
 // Site header (templates/web/components/top_nav.html): once the page scrolls, the floating navbar
