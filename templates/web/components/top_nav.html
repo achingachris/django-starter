@@ -1,15 +1,25 @@
 {% load i18n %}
 
-<nav class="navbar navbar-translucent sticky-top border-bottom"
-     aria-label="{% translate 'Main' %}">
+{% comment %}
+  Site header: shadcn-bootstrap's Nav 02 block (a navbar that floats inset from the page edges).
+  Source: node_modules/shadcn-bootstrap/dist/registry/blocks/nav-02/html/nav-02.html.
+  Below lg the links collapse into a drawer opened by the toggler; from lg up they sit inline,
+  matching the app sidebar's breakpoint (templates/web/app/app_base.html).
+  Once the page scrolls, Alpine adds navbar-scrolled and the header turns see-through (assets/styles/site.scss).
+{% endcomment %}
+<nav class="navbar lg:navbar-expand navbar-floating"
+     aria-label="{% translate 'Main' %}"
+     x-data="{ scrolled: window.scrollY > 0 }"
+     @scroll.window.passive="scrolled = window.scrollY > 0"
+     :class="{ 'navbar-scrolled': scrolled }">
   <div class="container-fluid">
     <button type="button"
-            class="btn btn-text btn-icon navbar-toggler lg:d-none"
+            class="btn btn-text btn-icon navbar-toggler"
             data-bs-toggle="drawer"
-            data-bs-target="#mobile-nav"
-            aria-controls="mobile-nav"
+            data-bs-target="#site-nav"
+            aria-controls="site-nav"
             aria-haspopup="dialog"
-            aria-label="{% translate 'Open menu' %}">
+            aria-label="{% translate 'Toggle navigation' %}">
       <svg xmlns="http://www.w3.org/2000/svg"
            viewBox="0 0 24 24"
            fill="none"
@@ -18,13 +28,36 @@
            stroke-linecap="round"
            stroke-linejoin="round"
            aria-hidden="true">
-        <path d="M4 6h16" />
-        <path d="M4 12h8" />
+        <path d="M4 12h16" />
         <path d="M4 18h16" />
+        <path d="M4 6h16" />
       </svg>
     </button>
     <a class="navbar-brand" href="{% url 'web:home' %}">{{ project_meta.NAME }}</a>
-    <div class="d-flex align-items-center gap-2 ms-auto">
+    <dialog class="drawer drawer-start navbar-content"
+            id="site-nav"
+            aria-labelledby="site-nav-title">
+      <div class="drawer-header">
+        <h2 class="drawer-title" id="site-nav-title">{{ project_meta.NAME }}</h2>
+      </div>
+      <div class="drawer-body">
+        <ul class="nav navbar-nav">
+          {% block nav_items %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.path == '/' %}active{% endif %}"
+                 {% if request.path == '/' %}aria-current="page"{% endif %}
+                 href="{% url 'web:home' %}">{% translate "Home" %}</a>
+            </li>
+          {% endblock %}
+        </ul>
+        {% block drawer_extra %}{% endblock %}
+      </div>
+      <button type="button"
+              class="btn-close"
+              data-bs-dismiss="drawer"
+              aria-label="{% translate 'Close' %}"></button>
+    </dialog>
+    <div class="navbar-actions">
       <button id="pwa-install-button"
               class="btn btn-text btn-sm"
               type="button"
@@ -33,31 +66,10 @@
         {% translate "Install App" %}
       </button>
       {% if not user.is_authenticated %}
-        <a href="{% url 'account_signup' %}" class="btn btn-solid theme-primary">{% translate "Sign Up" %}</a>
-        <a href="{% url 'account_login' %}" class="btn btn-outline">{% translate "Sign In" %}</a>
+        <a class="btn btn-outline btn-sm" href="{% url 'account_login' %}">{% translate "Log in" %}</a>
+        <a class="btn btn-solid theme-primary btn-sm"
+           href="{% url 'account_signup' %}">{% translate "Sign up" %}</a>
       {% endif %}
     </div>
   </div>
 </nav>
-{# Mobile menu: a Bootstrap 6 drawer (a <dialog>), opened by the toggler above. #}
-<dialog class="drawer drawer-start"
-        id="mobile-nav"
-        aria-labelledby="mobile-nav-title">
-  <div class="drawer-header">
-    <h2 class="drawer-title" id="mobile-nav-title">{{ project_meta.NAME }}</h2>
-  </div>
-  <div class="drawer-body">
-    <ul class="nav nav-pills nav-pills-vertical">
-      {% block mobile_nav %}
-        <li class="nav-item">
-          <a class="nav-link {% if request.path == '/' %}active{% endif %}"
-             href="{% url 'web:home' %}">{{ project_meta.NAME }}</a>
-        </li>
-      {% endblock %}
-    </ul>
-  </div>
-  <button type="button"
-          class="btn-close"
-          data-bs-dismiss="drawer"
-          aria-label="{% translate 'Close menu' %}"></button>
-</dialog>

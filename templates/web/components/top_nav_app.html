@@ -1,11 +1,11 @@
 {% extends 'web/components/top_nav.html' %}
 
-{% load i18n %}
-
-{% block mobile_nav %}
-  <li class="nav-item">
-    <span class="fs-xs fw-medium fg-3 px-3">{% translate "Site" %}</span>
-  </li>
-  {{ block.super }}
-  {% include 'web/components/app_nav_menu_items.html' %}
+{% comment %}
+  App pages: the drawer also lists the app menu, since the sidebar is hidden below lg.
+  From lg up the sidebar shows it, so this list is hidden there.
+{% endcomment %}
+{% block drawer_extra %}
+  <ul class="nav navbar-nav lg:d-none">
+    {% include 'web/components/app_nav_menu_items.html' %}
+  </ul>
 {% endblock %}

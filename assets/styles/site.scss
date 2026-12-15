@@ -14,6 +14,32 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
 }
 
+// Site header (templates/web/components/top_nav.html): once the page scrolls, the floating navbar
+// turns see-through, so whatever is behind it shows through a frosted layer.
+.navbar-floating {
+  transition: background-color 0.2s ease-in-out;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    background-color: color-mix(in oklch, var(--bs-navbar-bg) 50%, transparent);
+    backdrop-filter: blur(12px) saturate(180%);
+  }
+
+  &.navbar-scrolled {
+    background-color: transparent;
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
 // App layout: the left sidebar in templates/web/app/app_base.html, kept clear of the sticky navbar.
 .app-sidebar {
   width: 16rem;
