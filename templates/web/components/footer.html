@@ -7,12 +7,7 @@
 {% endcomment %}
 <footer class="footer footer-floating">
   <div class="footer-bottom">
-    <p class="footer-copyright">
-      © {% now "Y" %} {{ project_meta.NAME }}.
-      {% blocktranslate trimmed %}
-        Adapted from <a class="footer-link" href="https://www.saaspegasus.com/" target="_blank" rel="noopener">SaaS Pegasus</a> by chris achinga.
-      {% endblocktranslate %}
-    </p>
+    <p class="footer-copyright">© {% now "Y" %} {{ project_meta.NAME }}</p>
     <ul class="footer-list">
       <li>
         <a class="footer-link" href="{% url 'api_landing' %}">{% translate "API docs" %}</a>

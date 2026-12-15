@@ -4,8 +4,8 @@
   <div class="card bg-2">
     <div class="card-body d-flex flex-column lg:flex-row align-items-center lg:justify-content-between gap-7 p-9 text-center lg:text-start">
       <div>
-        <h2 class="fs-2xl fw-bold">Ready to dive in?</h2>
-        <p class="fg-3 mb-0">Get your first customer in minutes.</p>
+        <h2 class="fs-2xl fw-bold">{% translate "Start your next Django project" %}</h2>
+        <p class="fg-3 mb-0">{% translate "Create an account to try the sign-in flow, the dashboard and the API." %}</p>
       </div>
       <a href="{% url 'account_signup' %}"
          class="btn btn-solid theme-primary btn-lg">{% translate "Get started" %}</a>
