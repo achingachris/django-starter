@@ -370,9 +370,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 # Email setup
 
-# default email used by your server
-SERVER_EMAIL = env("SERVER_EMAIL", default="noreply@localhost:8000")
+# The address emails are sent from, and the one error reports to ADMINS come from (defaults to the same).
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="achinga.chris@gmail.com")
+SERVER_EMAIL = env("SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
 
 # Outbound mail is sent over SMTP, defaulting to Resend (https://resend.com).
 #
@@ -506,10 +506,6 @@ LOGGING = {
         "apps": {
             "handlers": ["console"],
             "level": env("CHRISDEVCODE_LOG_LEVEL", default="INFO"),
-        },
-        "pegasus": {
-            "handlers": ["console"],
-            "level": env("PEGASUS_LOG_LEVEL", default="DEBUG"),
         },
     },
 }

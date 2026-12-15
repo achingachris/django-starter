@@ -1,9 +1,8 @@
 // Project stylesheet, compiled by `npm run build:site` into static/css/site.css.
 // It loads after Bootstrap (static/css/bootstrap.css) and shadcn-bootstrap (static/vendor/shadcn-bootstrap.min.css).
 
-// Plain CSS partials: Alpine cloak, loaders, progress bar, profile picture.
+// Plain CSS partials: Alpine cloak, form errors, profile picture.
 @use "app/utilities";
-@use "app/progress";
 @use "app/profile";
 
 // shadcn-bootstrap theme tokens. Override any token from
