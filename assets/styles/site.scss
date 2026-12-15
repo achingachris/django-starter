@@ -80,13 +80,67 @@
   top: 5rem;
 }
 
-// Landing page (templates/web/components/): text and image widths, feature icon tile.
-.hero-copy {
-  max-width: 36rem;
+// Landing page (templates/web/components/): hero type, the hero's code window, feature icon tile.
+// The hero and its code window come from shadcn-bootstrap's Header 08 block; the window is tinted
+// with the theme's green hue instead of the block's blue-grey.
+.hero-title {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
-.hero-image {
-  max-width: 24rem;
+.hero-lead {
+  max-width: 32rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.code-window {
+  overflow: hidden;
+  color: oklch(92% 0.01 172);
+  background: oklch(0.18 0.02 172);
+  border: 1px solid oklch(1 0 0 / 10%);
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: 0 24px 48px oklch(0 0 0 / 16%);
+}
+
+.code-window-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: oklch(75% 0.02 172);
+  border-bottom: 1px solid oklch(1 0 0 / 8%);
+}
+
+.code-window-dots {
+  display: flex;
+  gap: 0.35rem;
+
+  i {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: oklch(1 0 0 / 22%);
+    border-radius: 999px;
+  }
+}
+
+.code-window-body {
+  padding: 1.25rem 1.5rem;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: inherit;
+}
+
+.code-window-comment {
+  color: oklch(70% 0.06 170);
 }
 
 .section-intro {

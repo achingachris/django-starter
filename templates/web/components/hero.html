@@ -1,18 +1,51 @@
 {% load i18n %}
-{% load static %}
 
-<section class="container py-12">
-  <div class="d-flex flex-column lg:flex-row-reverse align-items-center gap-10">
-    <img src="{% static 'images/web/cdc_logo.jpg' %}"
-         alt="{% translate "ChrisDevCode Technologies logo" %}"
-         class="d-none lg:d-block img-fluid hero-image" />
-    <div class="hero-copy">
-      <h1 class="fs-5xl fw-bold text-balance">{{ project_meta.NAME }}</h1>
-      <p class="py-7 fs-lg fg-3">{{ project_meta.DESCRIPTION }}</p>
-      <div class="d-flex flex-column sm:flex-row gap-3">
-        <a href="{% url 'account_signup' %}"
-           class="btn btn-solid theme-primary btn-lg">{% translate "Get started" %}</a>
-        <a href="{% url 'account_login' %}" class="btn btn-outline btn-lg">{% translate "Sign in" %}</a>
+{% comment %}
+  Landing hero: shadcn-bootstrap's Header 08 block (headline beside a code snippet).
+  Source: node_modules/shadcn-bootstrap/dist/registry/blocks/header-08/html/header-08.html.
+  The snippet is the pip route for creating a project from this template (README.md, cli/README.md).
+  Styles: .hero-title, .hero-lead and .code-window* in assets/styles/site.scss.
+{% endcomment %}
+<section class="container d-flex min-vh-100 align-items-center px-7 lg:px-10 py-11">
+  <div class="row g-7 align-items-center w-100">
+    <div class="col-12 lg:col-6">
+      <div class="d-flex flex-column align-items-start gap-4">
+        <h1 class="hero-title mb-0">{{ project_meta.NAME }}</h1>
+        <p class="hero-lead fg-3 mb-0">{{ project_meta.DESCRIPTION }}</p>
+        <a class="btn btn-solid theme-primary btn-lg gap-2"
+           href="{% url 'account_signup' %}">
+          {% translate "Get started" %}
+          <svg xmlns="http://www.w3.org/2000/svg"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="col-12 lg:col-6">
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="code-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          {% translate "Terminal" %}
+        </div>
+        <pre class="code-window-body"><code><span class="code-window-comment"># {% translate "Python 3.14 virtual environment" %}</span>
+python3.14 -m venv .venv
+source .venv/bin/activate
+
+<span class="code-window-comment"># {% translate "Install the generator and create a project" %}</span>
+python -m pip install django-starter-cdc
+django-starter-cdc myproject
+
+<span class="code-window-comment"># {% translate "Run it" %}</span>
+cd myproject
+make start</code></pre>
       </div>
     </div>
   </div>
