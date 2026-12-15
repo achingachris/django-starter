@@ -124,7 +124,8 @@ if ENABLE_DEBUG_TOOLBAR:
     from debug_toolbar.settings import PANELS_DEFAULTS
 
     INSTALLED_APPS.append("loginout_panel")
-    DEBUG_TOOLBAR_PANELS = ["loginout_panel.panel.LoginOutPanel", *PANELS_DEFAULTS]
+    # apps.utils.panels.LoginOutPanel fixes a crash in the package's panel on AJAX requests.
+    DEBUG_TOOLBAR_PANELS = ["apps.utils.panels.LoginOutPanel", *PANELS_DEFAULTS]
     # The account to log in as. Matched against CustomUser.USERNAME_FIELD, which
     # is where `apps/web` runserver stores the dev superuser's email.
     LOGINOUT_USERNAME = env("DEV_SUPERUSER_EMAIL", default="admin@example.com")

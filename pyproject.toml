@@ -37,6 +37,7 @@ exclude = ["^cli/"]
 module = [
     "allauth.*",
     "environ.*",
+    "loginout_panel.*",
     "sentry_sdk.*",
 ]
 ignore_missing_imports = true
