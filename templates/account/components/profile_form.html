@@ -1,35 +1,48 @@
 {% load i18n %}
 {% load form_tags %}
 
-<div class="d-flex flex-column lg:flex-row gap-7">
-  <div id="profile-picture" class="flex-shrink-0">
-    <div class="text-center">
-      <img class="avatar"
-           src="{{ user.avatar_url }}"
-           alt="{% translate "Profile picture" %}" />
-      <div id="profile-upload-holder">
-        <label for="profile-upload">
-          <a id="profile-upload-label" class="btn btn-text">{% translate "Change Picture" %}</a>
-        </label>
-        <input id="profile-upload" type="file" accept="image/*" />
+{% comment %}
+  After shadcn-bootstrap's Settings 02 block: the avatar beside the details form, then a save row.
+  The picture uploads on its own as soon as one is chosen (script in account/profile.html).
+{% endcomment %}
+{% translate "Profile" as settings_title %}
+{% translate "Your name, email address and profile picture." as settings_description %}
+{% include "account/components/settings_header.html" with title=settings_title description=settings_description %}
+<form method="post" class="d-flex flex-column gap-5">
+  {% csrf_token %}
+  <div class="row g-5 align-items-start">
+    <div class="col-12 md:col-4">
+      <div id="profile-picture" class="d-flex flex-column align-items-start gap-3">
+        <span class="avatar profile-avatar">
+          <img class="avatar-img"
+               src="{{ user.avatar_url }}"
+               alt="{% translate "Profile picture" %}" />
+        </span>
+        <div>
+          <p class="fw-medium mb-1">{% translate "Profile picture" %}</p>
+          <p class="fg-3 small mb-3">{% translate "JPG, PNG or WebP up to 5 MB. Square images work best." %}</p>
+          <label id="profile-upload-label"
+                 for="profile-upload"
+                 class="btn btn-outline btn-sm">{% translate "Change photo" %}</label>
+          <input id="profile-upload" type="file" accept="image/*" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-8">
+      <div class="field-group">
+        {{ form.non_field_errors }}
+        <div class="form-field" role="group">
+          {% render_text_input form.email %}
+          {% if user.emailaddress_set.count > 1 %}
+            <a class="small" href="{% url "account_email" %}">{% translate "Manage email addresses" %}</a>
+          {% endif %}
+        </div>
+        {% render_text_input form.first_name %}
+        {% render_text_input form.last_name %}
       </div>
     </div>
   </div>
-  <div class="flex-grow-1">
-    <h2 class="fs-xl mb-1">{% translate "My Details" %}</h2>
-    <form method="post">
-      {% csrf_token %}
-      {% render_text_input form.email %}
-      {% if user.emailaddress_set.count > 1 %}
-        <div class="small fg-3"><a href="{% url "account_email" %}">{% translate "Manage email addresses" %}</a></div>
-      {% endif %}
-      {% render_text_input form.first_name %}
-      {% render_text_input form.last_name %}
-      <div class="mt-2">
-        <input class="btn btn-solid theme-primary"
-               type="submit"
-               value="{% translate "Save" %}" />
-      </div>
-    </form>
+  <div class="d-flex align-items-center gap-3 border-top pt-4">
+    <button class="btn btn-solid theme-primary" type="submit">{% translate "Save profile" %}</button>
   </div>
-</div>
+</form>

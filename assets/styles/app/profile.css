@@ -1,19 +1,9 @@
-#profile-picture {
-  display: flex;
-  justify-content: center;
+/* Profile page (templates/account/components/profile_form.html): the avatar size from shadcn-bootstrap's
+   Settings 02 block, with the picture cropped to fill the circle. */
+.profile-avatar {
+  --bs-avatar-size: 5.5rem;
 }
 
-#profile-picture img.avatar {
+.profile-avatar .avatar-img {
   object-fit: cover;
-  width: 128px;
-  height: 128px;
-  border-radius: 50%;
-}
-
-#profile-upload-holder {
-  padding-top: 0.5em;
-}
-
-#profile-upload-holder input[type="file"] {
-  display: none;
 }

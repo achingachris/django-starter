@@ -1,30 +1,30 @@
 {% extends "web/app/app_base.html" %}
 
-{% load static %}
 {% load i18n %}
 
+{% comment %}After the bordered sections of shadcn-bootstrap's Settings 21 block.{% endcomment %}
 {% block app %}
-  <section>
-    <h1 class="fs-3xl fw-bold mb-2">Sign out</h1>
-    <p class="fs-xl mb-1">{% translate 'Are you sure you want to sign out?' %}</p>
-    <form method="post" action="{% url 'account_logout' %}">
-      {% csrf_token %}
-      {% if redirect_field_value %}
-        <input type="hidden"
-               name="{{ redirect_field_name }}"
-               value="{{ redirect_field_value }}" />
-      {% endif %}
+  <div class="settings-page">
+    {% translate "Sign out" as settings_title %}
+    {% translate "End your session on this device." as settings_description %}
+    {% include "account/components/settings_header.html" with title=settings_title description=settings_description %}
+    <section class="settings-panel border p-4 d-flex flex-column gap-3">
       <div>
-        <div class="d-flex gap-2">
-          <input class="btn btn-solid theme-primary"
-                 type="submit"
-                 value="{% translate 'Sign Out' %}" />
-          <a class="btn btn-outline" href="{% url 'web:home' %}">
-            <i class="fa fa-home"></i>
-            <span>{% translate "Home" %}</span>
-          </a>
-        </div>
+        <h2 class="h5 mb-1">{% translate "Sign out of your account?" %}</h2>
+        <p class="fg-3 small mb-0">{% translate "You will need to sign in again to use the app." %}</p>
       </div>
-    </form>
-  </section>
+      <form method="post"
+            action="{% url 'account_logout' %}"
+            class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        {% if redirect_field_value %}
+          <input type="hidden"
+                 name="{{ redirect_field_name }}"
+                 value="{{ redirect_field_value }}" />
+        {% endif %}
+        <button class="btn btn-solid theme-primary" type="submit">{% translate "Sign out" %}</button>
+        <a class="btn btn-outline" href="{% url 'web:home' %}">{% translate "Cancel" %}</a>
+      </form>
+    </section>
+  </div>
 {% endblock %}

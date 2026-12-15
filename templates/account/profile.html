@@ -3,9 +3,9 @@
 {% load static %}
 
 {% block app %}
-  <section>
+  <div class="settings-page">
     {% include 'account/components/profile_form.html' %}
-  </section>
+  </div>
 {% endblock %}
 {% block page_js %}
   <script>
@@ -23,7 +23,7 @@
       // https://stackoverflow.com/a/4459419/8207
       let reader = new FileReader();
       reader.onload = function (e) {
-        let avatars = document.getElementsByClassName('avatar');
+        let avatars = document.querySelectorAll('#profile-picture .avatar-img');
         for (let i = 0; i < avatars.length; i++) {
           avatars[i].setAttribute('src', e.target.result);
         }
@@ -41,7 +41,7 @@
           wrapper.setAttribute('title', title);
         }
         const iconBox = document.createElement('span');
-        iconBox.className = 'w-6 h-6 inline-flex justify-center items-center';
+        iconBox.className = 'd-inline-flex align-items-center justify-content-center me-1';
         const icon = document.createElement('i');
         icon.className = 'fa ' + iconClass;
         iconBox.appendChild(icon);
@@ -51,11 +51,10 @@
         uploadlabel.replaceChildren(wrapper);
       }
       setStatus('fa-refresh', 'Uploading...');
-      uploadlabel.classList.add('is-active');
+      uploadlabel.classList.remove('fg-danger', 'fg-success');
       function showError(message) {
         setStatus('fa-times', 'Upload failed!', message);
-        uploadlabel.classList.remove('is-active');
-        uploadlabel.classList.add('text-red-600');
+        uploadlabel.classList.add('fg-danger');
       }
       function genericError(status) {
         if (status === 403) {
@@ -78,8 +77,7 @@
             response.text().then(function (text) {
               // update UI
               setStatus('fa-check', text);
-              uploadlabel.classList.remove('is-active');
-              uploadlabel.classList.add('text-green-600');
+              uploadlabel.classList.add('fg-success');
             });
           } else {
             // the server returns JSON validation errors, but a 403/500 is an HTML page that

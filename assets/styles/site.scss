@@ -213,6 +213,29 @@
   display: none;
 }
 
+// Signed-in account pages (profile, password, email addresses, sign out): the layout of
+// shadcn-bootstrap's settings blocks. Header title tracking, a readable width, bordered panels,
+// narrow form columns and the radio column of the email table.
+.settings-page {
+  max-width: 52rem;
+}
+
+.settings-title {
+  letter-spacing: -0.04em;
+}
+
+.settings-panel {
+  border-radius: var(--radius);
+}
+
+.settings-fields {
+  max-width: 28rem;
+}
+
+.settings-select {
+  width: 2.5rem;
+}
+
 // Sign-in, sign-up and the other allauth account pages (templates/account/base.html): a centred,
 // narrow card as in shadcn-bootstrap's Login 03 block, with an optional round icon above the title.
 .auth-panel {
