@@ -1,14 +1,34 @@
 {% extends "web/base.html" %}
 
-{% load static %}
-{% load i18n %}
-
+{% comment %}
+  Layout for the signed-out account pages (sign in, sign up, password reset, email verification).
+  Modelled on shadcn-bootstrap's Login 03 / Signup 03 blocks: a muted page with a centred card whose
+  header holds the title and description. Pages fill auth_title, auth_description and content;
+  auth_icon is optional. Allauth's own templates come through allauth/layouts/base.html.
+{% endcomment %}
+{% block body_attrs %}
+  {{ block.super }} class="bg-2"
+{% endblock body_attrs %}
+{% block main_class %}d-flex flex-column{% endblock %}
 {% block body %}
-  <div class="container d-flex justify-content-center py-12">
-    <div class="card w-100 auth-panel">
-      <div class="card-body">
-        {% block content %}
-        {% endblock content %}
+  <div class="d-flex flex-grow-1 flex-column align-items-center justify-content-center gap-7 p-7 md:p-11">
+    <div class="d-flex w-100 flex-column gap-7 auth-panel">
+      <div class="card">
+        {% block auth_header %}
+          <div class="card-header text-center">
+            {% block auth_icon %}{% endblock %}
+            <h1 class="card-title fs-lg">
+              {% block auth_title %}{% endblock %}
+            </h1>
+            <p class="card-description">
+              {% block auth_description %}{% endblock %}
+            </p>
+          </div>
+        {% endblock auth_header %}
+        <div class="card-body">
+          {% block content %}
+          {% endblock content %}
+        </div>
       </div>
     </div>
   </div>

@@ -2,17 +2,16 @@
 
 {% load i18n %}
 
+{% comment %}After shadcn-bootstrap's Auth 02 block (magic link sent), fitted into the auth card.{% endcomment %}
+{% block auth_icon %}
+  {% include "account/components/auth_icon.html" with icon="mail" %}
+{% endblock %}
+{% block auth_title %}
+  {% translate "Verify your email" %}
+{% endblock %}
+{% block auth_description %}
+  {% translate "We've sent you a verification link. Follow it to finish signing up." %}
+{% endblock %}
 {% block content %}
-  <h1 class="fs-3xl fw-bold mb-2">{% translate "Verify Your E-mail Address" %}</h1>
-  <p>
-    {% blocktranslate trimmed %}
-      We have sent an e-mail to you for verification.
-      Follow the link provided to finalize the signup process.
-    {% endblocktranslate %}
-  </p>
-  <p>
-    {% blocktranslate trimmed %}
-      Please contact us if you do not receive it within a few minutes.
-    {% endblocktranslate %}
-  </p>
+  {% include "account/components/email_sent_help.html" %}
 {% endblock %}

@@ -5,7 +5,12 @@
 {% block page_title %}
   {% translate "Account Inactive" %}
 {% endblock page_title %}
+{% block auth_title %}
+  {% translate "Account inactive" %}
+{% endblock %}
+{% block auth_description %}
+  {% translate "This account is inactive." %}
+{% endblock %}
 {% block content %}
-  <h1 class="fs-3xl fw-bold mb-2">{% translate "Account Inactive" %}</h1>
-  <h2 class="fs-xl mb-1">{% translate "This account is inactive." %}</h2>
-{% endblock content %}
+  <a class="btn btn-outline w-100" href="{% url 'web:home' %}">{% translate "Back to home" %}</a>
+{% endblock %}

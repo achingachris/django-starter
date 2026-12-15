@@ -5,7 +5,12 @@
 {% block page_title %}
   {% translate "Sign Up Closed" %}
 {% endblock page_title %}
+{% block auth_title %}
+  {% translate "Sign up closed" %}
+{% endblock %}
+{% block auth_description %}
+  {% translate "We are sorry, but the sign up is currently closed." %}
+{% endblock %}
 {% block content %}
-  <h1 class="fs-3xl fw-bold mb-2">{% translate "Sign Up Closed" %}</h1>
-  <h2 class="fs-xl mb-1">{% translate "We are sorry, but the sign up is currently closed." %}</h2>
+  <a class="btn btn-outline w-100" href="{% url 'web:home' %}">{% translate "Back to home" %}</a>
 {% endblock %}

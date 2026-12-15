@@ -2,6 +2,9 @@
 
 {% load i18n %}
 
+{# This page renders its own heading, so the auth card header is dropped. #}
+{% block auth_header %}{% endblock %}
+
 {% block content %}
   {% if process == "connect" %}
     <h1 class="fs-3xl fw-bold mb-2">

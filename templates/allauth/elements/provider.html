@@ -1,0 +1,15 @@
+{% load i18n %}
+
+{% comment %}
+  One third-party provider button, after shadcn-bootstrap's Login 03 block. The icon is Font
+  Awesome's brand icon named after the provider id (fa-google, fa-github, ...). "process" comes
+  from the include of socialaccount/snippets/provider_list.html: "connect" on the connections page.
+{% endcomment %}
+<a class="btn btn-outline" href="{{ attrs.href }}">
+  <i class="fa-brands fa-{{ attrs.provider_id }}" aria-hidden="true"></i>
+  {% if process == "connect" %}
+    {% blocktranslate trimmed with name=attrs.name %}Connect {{ name }}{% endblocktranslate %}
+  {% else %}
+    {% blocktranslate trimmed with name=attrs.name %}Continue with {{ name }}{% endblocktranslate %}
+  {% endif %}
+</a>

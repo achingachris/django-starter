@@ -207,7 +207,32 @@
   }
 }
 
-// Sign-in, sign-up and the other allauth account pages: a centred, narrow card.
+// Forms: render_field (apps/web/templatetags/form_tags.py) always outputs a help-text element; when a
+// field has no help text it would still take up a gap in the field's flex column.
+.form-text:empty {
+  display: none;
+}
+
+// Sign-in, sign-up and the other allauth account pages (templates/account/base.html): a centred,
+// narrow card as in shadcn-bootstrap's Login 03 block, with an optional round icon above the title.
 .auth-panel {
-  max-width: 28rem;
+  max-width: 24rem;
+}
+
+.auth-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-inline: auto;
+  margin-block-end: 0.25rem;
+  color: var(--primary);
+  background-color: var(--accent);
+  border-radius: 50%;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 }

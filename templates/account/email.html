@@ -3,6 +3,9 @@
 {% load i18n %}
 {% load form_tags %}
 
+{# This page renders its own heading, so the auth card header is dropped. #}
+{% block auth_header %}{% endblock %}
+
 {% block head_title %}
   {% translate "E-mail Addresses" %}
 {% endblock %}

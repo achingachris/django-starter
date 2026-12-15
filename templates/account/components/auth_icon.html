@@ -1,0 +1,19 @@
+{% comment %}
+  Round icon above an auth card's title. Pass icon="mail" or icon="check".
+{% endcomment %}
+<div class="auth-icon" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg"
+       viewBox="0 0 24 24"
+       fill="none"
+       stroke="currentColor"
+       stroke-width="2"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+    {% if icon == "check" %}
+      <path d="M20 6 9 17l-5-5" />
+    {% else %}
+      <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+    {% endif %}
+  </svg>
+</div>

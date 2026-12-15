@@ -1,5 +1,9 @@
 {% load allauth %}
 
+{% comment %}
+  Allauth button tags: "danger" is destructive, "outline"/"secondary" a quiet button, "link" a text
+  button; anything else ("prominent", "primary", ...) is the primary button.
+{% endcomment %}
 {% comment %} djlint:off {% endcomment %}
 <{% if attrs.href %}a href="{{ attrs.href }}"{% else %}button{% endif %}
 {% if attrs.form %}form="{{ attrs.form }}"{% endif %}
@@ -7,7 +11,7 @@
 {% if attrs.name %}name="{{ attrs.name }}"{% endif %}
 {% if attrs.value %}value="{{ attrs.value }}"{% endif %}
 {% if attrs.type %}type="{{ attrs.type }}"{% endif %}
-class="btn {% if "danger" in attrs.tags %}btn-solid theme-danger{% elif "secondary" in attrs.tags %}btn-outline{% else %}btn-solid theme-primary{% endif %} mt-3"
+class="btn {% if "danger" in attrs.tags %}btn-solid theme-danger{% elif "link" in attrs.tags %}btn-text w-100{% elif "outline" in attrs.tags or "secondary" in attrs.tags %}btn-outline{% else %}btn-solid theme-primary{% endif %}"
 >
 {% slot %}
 {% endslot %}

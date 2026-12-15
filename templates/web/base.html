@@ -58,7 +58,7 @@
     {% block messages %}
       {% include 'web/components/messages.html' %}
     {% endblock messages %}
-    <main class="flex-grow-1">
+    <main class="flex-grow-1 {% block main_class %}{% endblock %}">
       {% block body %}
       {% endblock body %}
     </main>

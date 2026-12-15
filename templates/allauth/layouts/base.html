@@ -1,15 +1,10 @@
-{% extends "web/base.html" %}
+{% extends "account/base.html" %}
 
+{% comment %}
+  Allauth's built-in pages (sign-in code, reauthentication, ...) render their own heading through the
+  h1 and p elements (templates/allauth/elements/), so the card header from account/base.html is dropped.
+{% endcomment %}
 {% block page_title %}
   {% block head_title %}{% endblock %}
 {% endblock %}
-{% block body %}
-  <div class="container d-flex justify-content-center py-12">
-    <div class="card w-100 auth-panel">
-      <div class="card-body">
-        {% block content %}
-        {% endblock content %}
-      </div>
-    </div>
-  </div>
-{% endblock %}
+{% block auth_header %}{% endblock %}

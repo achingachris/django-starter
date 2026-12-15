@@ -1,33 +1,39 @@
-{% extends "web/base.html" %}
+{% extends "account/base.html" %}
 
 {% load i18n %}
-{% load static %}
 {% load form_tags %}
 
-{% block body %}
-  <div class="container d-flex justify-content-center py-12">
-    <div class="card w-100 auth-panel">
-      <div class="card-body">
-        <h2 class="text-center fs-2xl fw-bold">Sign up</h2>
-        <form class="mt-7 d-grid gap-7" method="post">
-          {% csrf_token %}
-          {{ form.non_field_errors }}
-          {% render_field form.email %}
-          {% render_field form.password1 %}
-          {% if form.password2 %}
-            {% render_field form.password2 %}
-          {% endif %}
-          {% render_field form.terms_agreement %}
-          <div class="position-relative overflow-hidden">{% render_field form.phone_number_x %}</div>
-          <input class="btn btn-solid theme-primary w-100"
-                 type="submit"
-                 value="{% translate "Sign Up" %}" />
-        </form>
-        <div class="small mt-5">
-          {% translate "Already have account?" %}
-          <a href="{% url 'account_login' %}" class="fw-medium">{% translate "Go to sign in." %}</a>
-        </div>
+{% comment %}
+  After shadcn-bootstrap's Signup 03 block. The honeypot field (phone_number_x) stays in its
+  clipped wrapper so people never see it, outside the field group so it adds no gap.
+{% endcomment %}
+{% block auth_title %}
+  {% translate "Create your account" %}
+{% endblock %}
+{% block auth_description %}
+  {% translate "Enter your email below to create your account" %}
+{% endblock %}
+{% block content %}
+  <form method="post" action="{% url 'account_signup' %}">
+    {% csrf_token %}
+    {{ redirect_field }}
+    <div class="position-relative overflow-hidden">{% render_field form.phone_number_x %}</div>
+    <div class="field-group">
+      {% include "account/components/social_login.html" %}
+      {{ form.non_field_errors }}
+      {% render_field form.email %}
+      {% render_field form.password1 %}
+      {% if form.password2 %}
+        {% render_field form.password2 %}
+      {% endif %}
+      {% render_field form.terms_agreement %}
+      <div class="form-field" role="group">
+        <button class="btn btn-solid theme-primary" type="submit">{% translate "Create account" %}</button>
+        <p class="form-text text-center">
+          {% translate "Already have an account?" %}
+          <a href="{{ login_url }}">{% translate "Sign in" %}</a>
+        </p>
       </div>
     </div>
-  </div>
+  </form>
 {% endblock %}
