@@ -1,0 +1,10 @@
+{% load i18n %}
+
+{% comment %}
+  A user's app role as a badge, plus a "Superuser" badge for Django superusers (who have admin access
+  whatever their role). Include with member=<user>.
+{% endcomment %}
+<span class="badge {% if member.role != 'admin' %}theme-secondary{% endif %}">{{ member.role_display }}</span>
+{% if member.is_superuser %}
+  <span class="badge badge-outline">{% translate "Superuser" %}</span>
+{% endif %}

@@ -21,60 +21,77 @@
       </div>
     </div>
     <h2 class="fs-lg fw-semibold mb-3">{% translate "All Users" %}</h2>
-    <div class="table-container">
-      <table class="table">
-        <thead>
-          <tr>
-            <th></th>
-            <th>{% translate "Name" %}</th>
-            <th>{% translate "Email" %}</th>
-            <th>{% translate "Role" %}</th>
-            <th>{% translate "Joined" %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for u in users %}
+    <div id="list-content">
+      <div class="table-container">
+        <table class="table">
+          <thead>
             <tr>
-              <td>
-                <img class="rounded-circle"
-                     width="32"
-                     height="32"
-                     src="{{ u.avatar_url }}"
-                     alt="" />
-              </td>
-              <td>{{ u.get_display_name }}</td>
-              <td>{{ u.email }}</td>
-              <td>
-                {% if u.pk == request.user.pk %}
-                  <span class="badge {% if u.role != 'admin' %}theme-secondary{% endif %}">{{ u.role_display }}</span>
-                  <span class="fs-xs fg-3 ms-1"
-                        title="{% translate "You can't change your own role." %}">
-                    <i class="fa fa-lock"></i>
-                  </span>
-                {% else %}
-                  <form method="post"
-                        class="d-inline-flex align-items-center gap-1 flex-nowrap">
-                    {% csrf_token %}
-                    <input type="hidden" name="user_id" value="{{ u.pk }}" />
-                    <span class="me-1 fs-xs fg-3">{% translate "now:" %} {{ u.role }}</span>
-                    <button type="submit"
-                            name="role"
-                            value="member"
-                            class="btn btn-sm {% if u.role == 'member' %}btn-solid theme-primary{% else %}btn-outline{% endif %}"
-                            {% if u.role == 'member' %}disabled{% endif %}>{% translate "Member" %}</button>
-                    <button type="submit"
-                            name="role"
-                            value="admin"
-                            class="btn btn-sm {% if u.role == 'admin' %}btn-solid theme-primary{% else %}btn-outline{% endif %}"
-                            {% if u.role == 'admin' %}disabled{% endif %}>{% translate "Admin" %}</button>
-                  </form>
-                {% endif %}
-              </td>
-              <td>{{ u.date_joined|date:"M j, Y" }}</td>
+              <th scope="col">
+                <span class="visually-hidden">{% translate "Picture" %}</span>
+              </th>
+              <th scope="col">{% translate "Name" %}</th>
+              <th scope="col">{% translate "Email" %}</th>
+              <th scope="col">{% translate "Role" %}</th>
+              <th scope="col">{% translate "Joined" %}</th>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>
+                  <img class="rounded-circle"
+                       width="32"
+                       height="32"
+                       src="{{ u.avatar_url }}"
+                       alt="" />
+                </td>
+                <td>{{ u.get_display_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                  <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                    {% if u.pk == request.user.pk %}
+                      {% include "web/components/role_badges.html" with member=u %}
+                      <i class="fa fa-lock fs-xs fg-3" aria-hidden="true"></i>
+                      <span class="visually-hidden">{% translate "You can't change your own role." %}</span>
+                    {% else %}
+                      <form method="post"
+                            class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ u.pk }}" />
+                        {% blocktranslate trimmed asvar member_label with name=u.get_display_name %}
+                          Make {{ name }} a member
+                        {% endblocktranslate %}
+                        {% blocktranslate trimmed asvar admin_label with name=u.get_display_name %}
+                          Make {{ name }} an admin
+                        {% endblocktranslate %}
+                        <button type="submit"
+                                name="role"
+                                value="member"
+                                aria-label="{{ member_label }}"
+                                aria-pressed="{% if u.role == 'member' %}true{% else %}false{% endif %}"
+                                class="btn btn-sm {% if u.role == 'member' %}btn-solid theme-primary{% else %}btn-outline{% endif %}"
+                                {% if u.role == 'member' %}disabled{% endif %}>{% translate "Member" %}</button>
+                        <button type="submit"
+                                name="role"
+                                value="admin"
+                                aria-label="{{ admin_label }}"
+                                aria-pressed="{% if u.role == 'admin' %}true{% else %}false{% endif %}"
+                                class="btn btn-sm {% if u.role == 'admin' %}btn-solid theme-primary{% else %}btn-outline{% endif %}"
+                                {% if u.role == 'admin' %}disabled{% endif %}>{% translate "Admin" %}</button>
+                      </form>
+                      {% if u.is_superuser %}
+                        <span class="badge badge-outline">{% translate "Superuser" %}</span>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </td>
+                <td>{{ u.date_joined|date:"M j, Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "web/components/paginator_htmx.html" %}
     </div>
   </section>
 {% endblock %}

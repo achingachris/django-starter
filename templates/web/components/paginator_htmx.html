@@ -1,51 +1,91 @@
+{% load i18n %}
+
+{% comment %}
+  Page links for a paginated list wrapped in an element with id="list-content". Expects is_paginated,
+  page_obj and elided_page_range in the context. The links are real hrefs, so they work without JavaScript and
+  are reachable by keyboard; hx-boost turns them into requests that swap in just the next page's list.
+{% endcomment %}
 {% if is_paginated %}
   <nav class="pagination-nav mt-3"
+       aria-label="{% translate 'Pagination' %}"
+       hx-boost="true"
        hx-target="#list-content"
-       aria-label="pagination">
+       hx-select="#list-content"
+       hx-swap="outerHTML">
     <ul class="pagination">
       <li class="page-item">
-        <a class="btn btn-text btn-icon btn-sm pagination-previous"
-           {% if page_obj.has_previous %} {% querystring page=page_obj.previous_page_number as previous_page %} hx-get="{{ previous_page }}" hx-push-url="true" {% else %} aria-disabled="true" {% endif %}>
-          <span class="visually-hidden">Previous</span>
-          <svg viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="2"
-               stroke-linecap="round"
-               stroke-linejoin="round"
-               aria-hidden="true">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </a>
+        {% if page_obj.has_previous %}
+          <a class="btn btn-text btn-icon btn-sm pagination-previous"
+             href="{% querystring page=page_obj.previous_page_number %}">
+            <span class="visually-hidden">{% translate "Previous" %}</span>
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </a>
+        {% else %}
+          <span class="btn btn-text btn-icon btn-sm pagination-previous disabled"
+                aria-disabled="true">
+            <span class="visually-hidden">{% translate "Previous" %}</span>
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </span>
+        {% endif %}
       </li>
       {% for num in elided_page_range %}
         <li class="page-item">
           {% if num == page_obj.paginator.ELLIPSIS %}
             <span class="pagination-ellipsis">{{ num }}</span>
           {% elif num == page_obj.number %}
-            <a class="btn btn-outline btn-icon btn-sm" aria-current="page">{{ num }}</a>
+            <span class="btn btn-outline btn-icon btn-sm" aria-current="page">{{ num }}</span>
           {% else %}
-            {% querystring page=num as num_page %}
             <a class="btn btn-text btn-icon btn-sm"
-               hx-get="{{ num_page }}"
-               hx-push-url="true">{{ num }}</a>
+               href="{% querystring page=num %}">{{ num }}</a>
           {% endif %}
         </li>
       {% endfor %}
       <li class="page-item">
-        <a class="btn btn-text btn-icon btn-sm pagination-next"
-           {% if page_obj.has_next %} {% querystring page=page_obj.next_page_number as next_page %} hx-get="{{ next_page }}" hx-push-url="true" {% else %} aria-disabled="true" {% endif %}>
-          <span class="visually-hidden">Next</span>
-          <svg viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="2"
-               stroke-linecap="round"
-               stroke-linejoin="round"
-               aria-hidden="true">
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </a>
+        {% if page_obj.has_next %}
+          <a class="btn btn-text btn-icon btn-sm pagination-next"
+             href="{% querystring page=page_obj.next_page_number %}">
+            <span class="visually-hidden">{% translate "Next" %}</span>
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </a>
+        {% else %}
+          <span class="btn btn-text btn-icon btn-sm pagination-next disabled"
+                aria-disabled="true">
+            <span class="visually-hidden">{% translate "Next" %}</span>
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </span>
+        {% endif %}
       </li>
     </ul>
   </nav>
