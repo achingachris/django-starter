@@ -7,7 +7,7 @@
   {% translate "Sign Up" %}
 {% endblock %}
 {% block content %}
-  <h1 class="text-3xl font-bold mb-2">{% translate "Sign Up" %}</h1>
+  <h1 class="fs-3xl fw-bold mb-2">{% translate "Sign Up" %}</h1>
   <p>
     {% blocktranslate trimmed with provider_name=account.get_provider.name site_name=site.name %}
       You are about to use your {{ provider_name }} account to login to
@@ -26,6 +26,6 @@
              name="{{ redirect_field_name }}"
              value="{{ redirect_field_value }}" />
     {% endif %}
-    <button class="btn btn-primary" type="submit">{% translate "Sign Up" %} »</button>
+    <button class="btn btn-solid theme-primary" type="submit">{% translate "Sign Up" %} »</button>
   </form>
 {% endblock %}

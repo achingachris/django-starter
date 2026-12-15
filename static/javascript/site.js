@@ -84,7 +84,7 @@
     deferredInstallPrompt = event;
     const installButton = document.getElementById('pwa-install-button');
     if (installButton) {
-      installButton.classList.remove('hidden');
+      installButton.hidden = false;
     }
   });
 
@@ -94,7 +94,7 @@
       deferredInstallPrompt.prompt();
       deferredInstallPrompt.userChoice.finally(() => {
         deferredInstallPrompt = null;
-        event.target.classList.add('hidden');
+        event.target.hidden = true;
       });
     }
   });
@@ -102,7 +102,7 @@
   window.addEventListener('appinstalled', () => {
     const installButton = document.getElementById('pwa-install-button');
     if (installButton) {
-      installButton.classList.add('hidden');
+      installButton.hidden = true;
     }
   });
 })();

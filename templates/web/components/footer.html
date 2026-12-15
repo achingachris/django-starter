@@ -1,13 +1,11 @@
 {% load i18n %}
 
-<footer class="mt-16 border-t border-gray-200 p-6 text-center text-gray-500">
+<footer class="mt-12 border-top p-7 text-center fg-3">
   <div x-data>
     <p>{{ project_meta.NAME }} — {% translate "Copyright" %} <span x-text="new Date().getFullYear()">2024</span></p>
-    <p class="text-sm">
+    <p class="small mb-0">
       {% blocktranslate trimmed %}
-        adapted from 🦄 Built with <a class="hover:underline"
-    href="https://www.saaspegasus.com/"
-    target="_blank">SaaS Pegasus</a> by chris achinga
+        adapted from 🦄 Built with <a class="fg-reset" href="https://www.saaspegasus.com/" target="_blank">SaaS Pegasus</a> by chris achinga
       {% endblocktranslate %}
     </p>
   </div>

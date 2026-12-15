@@ -1,13 +1,14 @@
 {% load i18n %}
 
-<section class="px-4 py-16">
-  <div class="mx-auto max-w-(--breakpoint-xl) rounded-lg bg-gray-50">
-    <div class="flex flex-col items-center gap-6 p-8 text-center lg:flex-row lg:justify-between lg:text-left">
+<section class="container py-12">
+  <div class="card bg-2">
+    <div class="card-body d-flex flex-column lg:flex-row align-items-center lg:justify-content-between gap-7 p-9 text-center lg:text-start">
       <div>
-        <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Ready to dive in?</h2>
-        <p class="text-gray-600">Get your first customer in minutes.</p>
+        <h2 class="fs-2xl fw-bold">Ready to dive in?</h2>
+        <p class="fg-3 mb-0">Get your first customer in minutes.</p>
       </div>
-      <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">{% translate "Get started" %}</a>
+      <a href="{% url 'account_signup' %}"
+         class="btn btn-solid theme-primary btn-lg">{% translate "Get started" %}</a>
     </div>
   </div>
 </section>

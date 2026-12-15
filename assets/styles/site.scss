@@ -1,0 +1,67 @@
+// Project stylesheet, compiled by `npm run build:site` into static/css/site.css.
+// It loads after Bootstrap (static/css/bootstrap.css) and shadcn-bootstrap (static/vendor/shadcn-bootstrap.min.css).
+
+// Plain CSS partials: Alpine cloak, loaders, progress bar, profile picture.
+@use "app/utilities";
+@use "app/progress";
+@use "app/profile";
+
+// shadcn-bootstrap theme tokens. Override any token from
+// node_modules/shadcn-bootstrap/dist/css/tokens.css here, or paste a block from the
+// shadcn-bootstrap theme generator. Use light-dark(light, dark) to set both colour schemes.
+:root {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+// App layout: the left sidebar in templates/web/app/app_base.html, kept clear of the sticky navbar.
+.app-sidebar {
+  width: 16rem;
+  top: 5rem;
+}
+
+// Landing page (templates/web/components/): text and image widths, feature icon tile.
+.hero-copy {
+  max-width: 36rem;
+}
+
+.hero-image {
+  max-width: 24rem;
+}
+
+.section-intro {
+  max-width: 42rem;
+}
+
+.feature-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+// App home (templates/web/app_home.html): eyebrow labels, the status readout, action cards.
+.eyebrow {
+  letter-spacing: 0.2em;
+}
+
+.status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.status-label {
+  width: 8rem;
+}
+
+.card-link {
+  transition: border-color 0.15s ease-in-out;
+
+  &:hover {
+    border-color: var(--foreground);
+  }
+}
+
+// Sign-in, sign-up and the other allauth account pages: a centred, narrow card.
+.auth-panel {
+  max-width: 28rem;
+}

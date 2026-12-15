@@ -10,8 +10,9 @@ from pathlib import Path
 # only makes sense in the starter repo itself and is always dropped.
 BLOCK_MARKER = re.compile(r"^\s*(#|<!--|\{#)\s*(>>>|<<<)\s*(web|starter)\b")
 
-# `# api-only: <code>` is a commented-out line that the API variant uncomments.
-API_ONLY = re.compile(r"^(\s*)# api-only: (.*)$")
+# `# api-only: <code>` (or `{# api-only: <code> #}` in a template) is a commented-out line that the API variant
+# uncomments; the full variant drops it.
+API_ONLY = re.compile(r"^(\s*)(?:# api-only: (.*)|\{# api-only: (.*) #\})$")
 
 # Removed from the API variant. Entries ending in "/" are directories.
 API_REMOVED_PATHS = (
@@ -44,8 +45,21 @@ API_REMOVED_PATHS = (
     ".cursor/rules/javascript-guidelines.mdc",
 )
 
-# Kept in the API variant even though a parent is in API_REMOVED_PATHS: allauth still sends these emails.
-API_KEPT_PATHS = ("templates/account/email/",)
+# Kept in the API variant even though a parent is in API_REMOVED_PATHS: allauth still sends these emails, and the
+# API landing and error pages are styled with shadcn-bootstrap from the CDN (see templates/base.html).
+API_KEPT_PATHS = (
+    "templates/account/email/",
+    "templates/api/",
+    "templates/components/",
+    "templates/base.html",
+    "templates/error_base.html",
+    "templates/400.html",
+    "templates/403.html",
+    "templates/403_csrf.html",
+    "templates/404.html",
+    "templates/429.html",
+    "templates/500.html",
+)
 
 # Removed from every generated project: the generator itself and the workflows that publish it.
 ALWAYS_REMOVED_PATHS = (
@@ -86,7 +100,8 @@ def process_text(text: str, api: bool, path: str = "<text>") -> str:
         api_only = API_ONLY.match(body)
         if api_only:
             if api:
-                out.append(api_only.group(1) + api_only.group(2) + line[len(body) :])
+                code = api_only.group(2) if api_only.group(2) is not None else api_only.group(3)
+                out.append(api_only.group(1) + code + line[len(body) :])
             continue
         out.append(line)
     for tag, start in open_blocks.items():

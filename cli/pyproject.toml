@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "django-starter-cdc"
 dynamic = ["version"]
-description = "Generate a new Django 6.1 project from django-starter: full-stack (HTMX, Alpine.js, Tailwind) or API-only."
+description = "Generate a new Django 6.1 project from django-starter: full-stack (HTMX, Alpine.js, shadcn-bootstrap) or API-only."
 readme = "README.md"
 requires-python = ">=3.14"
 license = "MIT"

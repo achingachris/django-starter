@@ -108,7 +108,7 @@ Every pull request must pass CI, which runs:
 - **Python**: PEP 8 with a 120-character line limit, double quotes, isort-sorted imports — all
   enforced by [ruff](https://docs.astral.sh/ruff/). Run `make ruff` to format and lint.
 - **JavaScript/TypeScript**: ES6+, 2-space indentation, single quotes, semicolons.
-- **Django templates**: 2-space indentation, plain Tailwind utility classes for styling.
+- **Django templates**: 2-space indentation, Bootstrap 6 and shadcn-bootstrap classes for styling.
 - Prefer simple solutions and avoid duplicating existing functionality.
 - Use type hints in new Python code where practical.
 
@@ -135,7 +135,8 @@ New features and bug fixes should include tests covering the change.
 - Prefer function-based views, except where a framework expects class-based views (e.g. DRF).
 <!-- >>> web -->
 - HTMX for server-backed interactivity, Alpine.js for browser-only interactivity.
-- CSS sources live in `/assets/styles/` and are compiled by the Tailwind CLI; JavaScript is plain
+- CSS sources live in `/assets/styles/` and are compiled by Sass (`bootstrap.scss` for the Bootstrap 6 build,
+  `site.scss` for the shadcn-bootstrap theme tokens and project CSS); JavaScript is plain
   scripts under `/static/javascript/`. Load both in templates with `{% static %}`.
 <!-- <<< web -->
 - Use Django signals sparingly and document them well.

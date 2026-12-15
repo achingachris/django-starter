@@ -1,19 +1,23 @@
-{% extends "web/base.html" %}
+{% extends "base.html" %}
 
 {% load static %}
 
+{% comment %}
+  Shared by the error pages (400-500). It extends the root base.html, not web/base.html, so the
+  API-only variant can keep these pages; use only Bootstrap 6 / shadcn-bootstrap classes here.
+{% endcomment %}
 {% block body %}
-  <section class="section mt-7">
-    <div class="container">
-      <div class="flex flex-col space-y-4 lg:flex-row lg:space-x-4 lg:space-y-0 lg:flex-row-reverse items-center">
-        <div class="flex-1">
-          <img class="img-fluid"
-               src="{% static 'images/undraw/undraw_alert.svg' %}"
-               alt="Uh-Oh" />
-        </div>
-        <div class="flex-1">
-          {% block error_details %}{% endblock %}
-        </div>
+  <section class="container py-12">
+    <div class="d-flex flex-column lg:flex-row-reverse align-items-center gap-9">
+      {# >>> web #}
+      <div class="flex-grow-1 w-100">
+        <img class="img-fluid"
+             src="{% static 'images/undraw/undraw_alert.svg' %}"
+             alt="Uh-Oh" />
+      </div>
+      {# <<< web #}
+      <div class="flex-grow-1 w-100">
+        {% block error_details %}{% endblock %}
       </div>
     </div>
   </section>

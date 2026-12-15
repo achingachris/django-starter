@@ -5,7 +5,8 @@
 It ships a custom user model, [django-allauth][] (with a JSON auth API via
 allauth headless), Django REST Framework with an OpenAPI schema, and Django's built-in tasks framework.
 <!-- >>> web -->
-The web front end is server-rendered Django templates with HTMX, Alpine.js and Tailwind CSS 4.
+The web front end is server-rendered Django templates with HTMX, Alpine.js and [shadcn-bootstrap][]
+(shadcn/ui for Bootstrap 6).
 <!-- <<< web -->
 
 This project runs in **two distinct modes**:
@@ -31,15 +32,16 @@ Generate a fresh project from this template with the
 uvx django-starter-cdc
 ```
 
-It asks for the project name, the project type: full (templates, HTMX, Alpine.js, Tailwind) or
-API only (DRF + allauth headless with OpenAPI docs, no templates or npm), and whether users must
+It asks for the project name, the project type: full (templates, HTMX, Alpine.js, shadcn-bootstrap) or
+API only (DRF + allauth headless with OpenAPI docs, no npm), and whether users must
 confirm their email address before signing in (yes by default). To skip the questions, pass them:
 `uvx django-starter-cdc myproject --api` (or `--full`), plus `--no-email-verification` to turn
 verification off.
 
 | | Full (default) | API only (`--api`) |
 |---|---|---|
-| Django templates, HTMX, Alpine.js, Tailwind | ✅ | — |
+| Django templates, HTMX, Alpine.js | ✅ | — |
+| shadcn-bootstrap styling | ✅ customised build served from `static/` | ✅ from jsDelivr (landing and error pages only) |
 | allauth account pages (login, signup, profile) | ✅ | — |
 | Node.js / npm needed | ✅ | — |
 | allauth headless JSON auth API | ✅ | ✅ (`HEADLESS_ONLY = True`) |
@@ -143,8 +145,8 @@ make start
 ```
 
 <!-- >>> web -->
-`make init` already built the CSS once. While you edit templates or styles, run the Tailwind watcher in a
-second terminal so new utility classes get compiled:
+`make init` already built the CSS once. Template edits need no rebuild. While you edit
+`assets/styles/`, run the Sass watcher in a second terminal:
 
 ```bash
 make npm-dev
@@ -156,7 +158,7 @@ make npm-dev
 <!-- >>> web -->
 Visit **[http://localhost:8000][localhost]** — you should see a fully styled page.
 
-> **Styles not loading?** `static/css/site.css` and `static/vendor/` are build outputs. Run
+> **Styles not loading?** `static/css/` and `static/vendor/` are build outputs. Run
 > `make npm-build` (or `make init`) to create them.
 
 <!-- <<< web -->
@@ -245,18 +247,38 @@ Here it is off, so the regular pages (`/accounts/login/` etc.) keep working alon
 <!-- >>> web -->
 ## Front end
 
-There is no JavaScript bundler. Styling is Tailwind v4 (plain utility classes, no component library)
-compiled by the [Tailwind CLI][tailwind-cli] from
-`assets/styles/site.css` into `static/css/site.css`. htmx, Alpine.js and Font Awesome are npm
-packages copied as-is into `static/vendor/` by the same build, and the site's own JavaScript is a
-plain script at `static/javascript/site.js`. Templates load everything with `{% static %}`.
+There is no JavaScript bundler. Styling is [shadcn-bootstrap][] (an unofficial port of shadcn/ui) on
+top of Bootstrap 6, which `npm run build` turns into three stylesheets, loaded in this order by
+`templates/base.html`:
+
+1. `static/css/bootstrap.css`: our own Bootstrap 6 build. The [`sass`][dart-sass] CLI compiles
+   `assets/styles/bootstrap.scss`, where you set Bootstrap's Sass options (feature flags,
+   breakpoints, extra theme colours). PostCSS then adds the `--bs-` prefix to its CSS variables
+   (`postcss.config.mjs`), as shadcn-bootstrap expects.
+2. `static/vendor/shadcn-bootstrap.min.css`: shadcn-bootstrap's prebuilt CSS, copied from npm.
+3. `static/css/site.css`: compiled from `assets/styles/site.scss`. It holds the shadcn theme tokens
+   (`--primary`, `--radius`, `--font-sans` and so on; use `light-dark()` for both colour schemes) and
+   the few project classes.
+
+Bootstrap's JavaScript (dialogs, drawers, dropdowns), htmx, Alpine.js and Font Awesome are copied
+as-is into `static/vendor/` by the same build, and the site's own JavaScript is a plain script at
+`static/javascript/site.js`. Templates load everything with `{% static %}`. For component markup,
+copy from the shadcn-bootstrap examples in `node_modules/shadcn-bootstrap/dist/registry/`.
+
+Light and dark mode follow the operating system; set `data-bs-theme="light"` or `"dark"` on `<html>`
+to force one. shadcn-bootstrap needs a recent browser (Chrome/Edge 138+, Firefox 147+, Safari 26+),
+and it is built on Bootstrap 6, which is still in alpha.
 
 ```bash
 make npm-install            # install all npm packages
 make npm-install <package>  # install a specific package
-make npm-dev                # rebuild the CSS whenever templates change (local development)
+make npm-dev                # rebuild site.css whenever assets/styles/ changes (local development)
 make npm-build              # minified CSS + vendored libraries (production)
 ```
+
+Versions track the newest releases (`bootstrap` `^6.0.0-alpha.2`, `shadcn-bootstrap` `latest`).
+`.npmrc` sets `min-release-age=7`, so npm installs third-party releases only once they are a week old;
+`shadcn-bootstrap` is exempt (`min-release-age-exclude`), so its newest release installs straight away.
 
 `static/css/` and `static/vendor/` are git-ignored build outputs; the Docker image builds them in its
 first stage.
@@ -380,7 +402,7 @@ Docker Compose runs a production-ready stack — **Postgres, Redis, and a gunico
 The web service runs from one image built from `Dockerfile` with
 `DJANGO_SETTINGS_MODULE=config.settings.prod`.
 <!-- >>> web -->
-It is a multi-stage build: the first stage compiles the CSS with the Tailwind CLI, the second installs
+It is a multi-stage build: the first stage compiles the CSS with Sass, the second installs
 the production Python dependencies and copies the built assets in.
 <!-- <<< web -->
 
@@ -472,8 +494,9 @@ released under the MIT license; see `LICENSE`.
 <!-- >>> web -->
 [node-js]: https://nodejs.org/
 [localhost]: http://localhost:8000/
-[tailwind-cli]: https://tailwindcss.com/docs/installation/tailwind-cli
+[dart-sass]: https://sass-lang.com/dart-sass/
 <!-- <<< web -->
+[shadcn-bootstrap]: https://github.com/achingachris/shadcn-bootstrap
 <!-- >>> starter -->
 [django-starter-cdc]: https://pypi.org/project/django-starter-cdc/
 [cli-readme-md]: cli/README.md

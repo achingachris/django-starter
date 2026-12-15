@@ -13,7 +13,12 @@ alwaysApply: false
 - Prefer using alpine.js for page-level JavaScript, and avoid inline `<script>` tags where possible.
 - Break re-usable template components into separate templates with `{% include %}` statements.
   These normally go into a `components` folder.
-- Style with plain Tailwind utility classes and the default Tailwind palette (gray for neutrals, red/green/amber/blue for status).
-- The only shared component classes are the button (`btn`, `btn-primary`, `btn-outline`, `btn-ghost`, `btn-danger`, `btn-xs`/`btn-sm`/`btn-lg`),
-  form control (`form-input`, `form-checkbox`) and sidebar nav (`nav-title`, `nav-link`, `nav-link-active`) classes defined in
-  `assets/styles/app/tailwind/app-components.css`. Do not add a component library; keep the CSS setup minimal.
+- Style with Bootstrap 6 and shadcn-bootstrap classes: components such as `btn btn-solid theme-primary`, `btn-outline`,
+  `btn-text`, `card`, `alert`, `badge`, `table`, `form-control`, `check`, `nav nav-pills` and `drawer`, and Bootstrap 6
+  utilities (`d-flex`, `gap-5`, `fg-3` for muted text, `fs-xl`, responsive prefixes such as `lg:d-flex`). Copy markup
+  from the shadcn-bootstrap examples (`node_modules/shadcn-bootstrap/dist/registry/*/*.example.html`).
+- Theme with shadcn-bootstrap tokens (`--primary`, `--radius`, `--font-sans`, ...) in `assets/styles/site.scss`; change
+  Bootstrap's build options in `assets/styles/bootstrap.scss`. Add a project class to `site.scss` only when no utility
+  fits. Do not add another component library.
+- Templates kept by the API-only variant (`templates/base.html`, `error_base.html`, the error pages and `templates/api/`)
+  may use only Bootstrap 6 and shadcn-bootstrap classes: that variant loads them from the CDN without `site.css`.

@@ -18,6 +18,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 from apps.users import api as users_api
@@ -28,11 +29,14 @@ urlpatterns = [
     path("", include("apps.web.urls")),
     path("users/", include("apps.users.urls")),
     # <<< web
+    # api-only: path("", TemplateView.as_view(template_name="api/landing.html"), name="home"),
     path(settings.ADMIN_URL, admin.site.urls),
     # With HEADLESS_ONLY, allauth.urls only keeps the routes needed for provider (social login) callbacks.
     path("accounts/", include("allauth.urls")),
     # allauth headless: the JSON auth API (signup, login, sessions, email verification, password reset).
     path("_allauth/", include("allauth.headless.urls")),
+    # A landing page linking to the API docs; API-only projects also serve it at "/" (see above).
+    path("api/", TemplateView.as_view(template_name="api/landing.html"), name="api_landing"),
     path("api/users/me/", users_api.me, name="api_user_me"),
     # API docs.
     # These endpoints are public by default. To restrict access, pass `permission_classes`

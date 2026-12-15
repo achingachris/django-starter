@@ -1,7 +1,11 @@
 {% extends 'web/components/top_nav.html' %}
 
+{% load i18n %}
+
 {% block mobile_nav %}
-  <li class="nav-title">Site</li>
+  <li class="nav-item">
+    <span class="fs-xs fw-medium fg-3 px-3">{% translate "Site" %}</span>
+  </li>
   {{ block.super }}
   {% include 'web/components/app_nav_menu_items.html' %}
 {% endblock %}

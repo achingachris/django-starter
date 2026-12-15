@@ -28,7 +28,7 @@ init: setup-env ## Quickly get up and running (install deps and bootstrap the SQ
 	@echo "✅ Project setup complete!"
 	@echo "   Run 'make start' to launch the Django dev server at http://localhost:8000/"
 # >>> web
-	@echo "   Run 'make npm-dev' in a second terminal to rebuild the CSS as you edit templates."
+	@echo "   Run 'make npm-dev' in a second terminal to rebuild the CSS as you edit assets/styles/."
 # <<< web
 
 start: ## Run the Django development server
@@ -90,7 +90,7 @@ npm-uninstall: ## Runs npm uninstall (takes package name(s))
 npm-build: ## Build the CSS and copy vendored JS/fonts into static/ (production assets)
 	@npm run build
 
-npm-dev: ## Rebuild the CSS whenever templates change (optional second terminal)
+npm-dev: ## Rebuild the CSS whenever assets/styles/ changes (optional second terminal)
 	@npm run dev
 
 upgrade: requirements migrations migrate npm-install npm-build  ## Update requirements, migrate the database, and rebuild the front end

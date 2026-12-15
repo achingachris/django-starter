@@ -1,78 +1,67 @@
+{% extends "base.html" %}
+
 {% load static %}
 {% load meta_tags %}
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <!--IE compatibility-->
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <!--Mobile friendly-->
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!--CSRF cookie name, read by front-end JS (see assets/javascript/csrf.js)-->
-    <meta name="csrf-cookie-name" content="{{ csrf_cookie_name }}" />
-    {% block meta %}
-      {% if project_meta %}
-        {% with project_meta|get_title:page_title as title %}
-          {% with project_meta|get_description:page_description as description %}
-            {% with project_meta|get_image_url:page_image as image %}
-              <title>{% block page_title %}{{ title }}{% endblock %}</title>
-              <meta name="description" content="{{ description }}" />
-              <meta name="keywords" content="{{ project_meta.KEYWORDS }}" />
-              <!-- Twitter Card data -->
-              <meta name="twitter:card" content="summary_large_image" />
-              <meta name="twitter:title" content="{{ title }}" />
-              <meta name="twitter:description" content="{{ description }}" />
-              <meta name="twitter:image" content="{{ image }}" />
-              <!-- Open Graph data -->
-              <meta property="og:title" content="{{ title }}" />
-              <meta property="og:type" content="website" />
-              <meta property="og:url" content="{{ page_url }}" />
-              <meta property="og:image" content="{{ image }}" />
-              <meta property="og:description" content="{{ description }}" />
-              <meta property="og:site_name" content="{{ project_meta.NAME }}" />
-              <link rel="canonical"
-                    href="{% if page_canonical_url %}{{ page_canonical_url }}{% else %}{{ page_url }}{% endif %}" />
-            {% endwith %}
-          {% endwith %}
+{% block meta %}
+  {% if project_meta %}
+    {% with project_meta|get_title:page_title as title %}
+      {% with project_meta|get_description:page_description as description %}
+        {% with project_meta|get_image_url:page_image as image %}
+          <title>{% block page_title %}{{ title }}{% endblock %}</title>
+          <meta name="description" content="{{ description }}" />
+          <meta name="keywords" content="{{ project_meta.KEYWORDS }}" />
+          <!-- Twitter Card data -->
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content="{{ title }}" />
+          <meta name="twitter:description" content="{{ description }}" />
+          <meta name="twitter:image" content="{{ image }}" />
+          <!-- Open Graph data -->
+          <meta property="og:title" content="{{ title }}" />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content="{{ page_url }}" />
+          <meta property="og:image" content="{{ image }}" />
+          <meta property="og:description" content="{{ description }}" />
+          <meta property="og:site_name" content="{{ project_meta.NAME }}" />
+          <link rel="canonical"
+                href="{% if page_canonical_url %}{{ page_canonical_url }}{% else %}{{ page_url }}{% endif %}" />
         {% endwith %}
-      {% endif %}
-    {% endblock meta %}
-    {% include 'web/components/favicon.html' %}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap"
-          rel="stylesheet" />
-    <link rel="stylesheet"
-          href="{% static 'vendor/fontawesome/css/all.min.css' %}" />
-    <link rel="stylesheet"
-          href="{% static 'vendor/fontawesome/css/v4-shims.min.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
-    {% if umami_website_id and umami_script_url %}
-      <script defer src="{{ umami_script_url }}" data-website-id="{{ umami_website_id }}"></script>
-    {% endif %}
-    <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
-    <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
-    <script defer src="{% static 'javascript/site.js' %}"></script>
-    {% block page_head %}{% endblock %}
-  </head>
-  <body class="bg-white text-gray-900"
-        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-    {% block body_wrapper %}
-      {% block top_nav %}
-        {% include 'web/components/top_nav.html' %}
-      {% endblock %}
-      {% block messages %}
-        {% include 'web/components/messages.html' %}
-      {% endblock messages %}
-      {% block body %}
-      {% endblock body %}
-      {% block footer %}
-        {% include 'web/components/footer.html' %}
-      {% endblock footer %}
-    {% endblock body_wrapper %}
-    {% include 'web/components/messages-js.html' %}
-    {% block page_js %}
-    {% endblock page_js %}
-  </body>
-</html>
+      {% endwith %}
+    {% endwith %}
+  {% endif %}
+{% endblock meta %}
+{% block head_extra %}
+  <!--CSRF cookie name, read by front-end JS (see static/javascript/site.js)-->
+  <meta name="csrf-cookie-name" content="{{ csrf_cookie_name }}" />
+  <link rel="stylesheet"
+        href="{% static 'vendor/fontawesome/css/all.min.css' %}" />
+  <link rel="stylesheet"
+        href="{% static 'vendor/fontawesome/css/v4-shims.min.css' %}" />
+  {% if umami_website_id and umami_script_url %}
+    <script defer
+            src="{{ umami_script_url }}"
+            data-website-id="{{ umami_website_id }}"></script>
+  {% endif %}
+  <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+  <script defer src="{% static 'javascript/site.js' %}"></script>
+{% endblock head_extra %}
+{% block body_attrs %}
+  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+{% endblock body_attrs %}
+{% block body_wrapper %}
+  {% block top_nav %}
+    {% include 'web/components/top_nav.html' %}
+  {% endblock %}
+  {% block messages %}
+    {% include 'web/components/messages.html' %}
+  {% endblock messages %}
+  <main>
+    {% block body %}
+    {% endblock body %}
+  </main>
+  {% block footer %}
+    {% include 'web/components/footer.html' %}
+  {% endblock footer %}
+  {% include 'web/components/messages-js.html' %}
+{% endblock body_wrapper %}

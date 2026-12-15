@@ -1,10 +1,14 @@
 {% if messages %}
-  {% for message in messages %}
-    <div class="notification mb-1 flex w-full justify-between border-l-4 px-4 py-3 text-sm shadow-md {% if message.level_tag == 'success' %}border-green-500 bg-green-50 text-green-800{% elif message.level_tag == 'error' %}border-red-500 bg-red-50 text-red-800{% elif message.level_tag == 'warning' %}border-amber-500 bg-amber-50 text-amber-800{% else %}border-blue-500 bg-blue-50 text-blue-800{% endif %} {{ message.extra_tags }}">
-      <div>{{ message }}</div>
-      <button class="delete cursor-pointer">
-        <i class="fa fa-times"></i>
-      </button>
-    </div>
-  {% endfor %}
+  <div class="container d-grid gap-2 mt-3">
+    {% for message in messages %}
+      <div class="alert position-relative pe-10 {% if message.level_tag == 'success' %}theme-success{% elif message.level_tag == 'error' %}theme-danger{% elif message.level_tag == 'warning' %}theme-warning{% else %}theme-info{% endif %} {{ message.extra_tags }}"
+           role="alert">
+        <div class="alert-title fw-normal">{{ message }}</div>
+        <button type="button"
+                class="btn-close position-absolute top-0 end-0 m-2"
+                data-dismiss-message
+                aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
 {% endif %}

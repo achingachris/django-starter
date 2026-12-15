@@ -24,4 +24,4 @@ alwaysApply: false
 
 ### Build System
 
-- There is no JavaScript build. `npm run build` compiles the Tailwind CSS and copies vendored libraries into `static/`.
+- There is no JavaScript build. `npm run build` compiles the Bootstrap and site CSS with Sass and copies vendored libraries into `static/`.

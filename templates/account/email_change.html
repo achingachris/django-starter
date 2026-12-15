@@ -8,26 +8,26 @@
   {% trans "Email Address" %}
 {% endblock head_title %}
 {% block content %}
-  <h2 class="text-xl mb-1">{% translate "Email Address" %}</h2>
+  <h2 class="fs-xl mb-1">{% translate "Email Address" %}</h2>
   {% if not emailaddresses %}
     {% include "account/snippets/warn_no_email.html" %}
   {% endif %}
   {% url 'account_email' as action_url %}
-  <form method="post" action="{{ action_url }}" class="space-y-4">
+  <form method="post" action="{{ action_url }}" class="d-grid gap-5">
     {% csrf_token %}
     {% if current_emailaddress %}
-      <div class="w-full mt-2">
-        <label class="block mb-1 font-bold" for="current_email">{% translate "Current email" %}:</label>
+      <div class="w-100 mt-2">
+        <label class="d-block mb-1 fw-bold" for="current_email">{% translate "Current email" %}:</label>
         <input id="current_email"
                type="email"
                value="{{ current_emailaddress.email }}"
                disabled
-               class="form-input" />
+               class="form-control" />
       </div>
     {% endif %}
     {% if new_emailaddress %}
-      <div class="w-full mt-2">
-        <label class="block mb-1 font-bold" for="new_email">
+      <div class="w-100 mt-2">
+        <label class="d-block mb-1 fw-bold" for="new_email">
           {% if not current_emailaddress %}
             {% translate "Current email" %}:
           {% else %}
@@ -38,9 +38,9 @@
                type="email"
                value="{{ new_emailaddress.email }}"
                disabled
-               class="form-input" />
-        <small class="text-gray-500">{% blocktranslate %}Your email address is still pending verification.{% endblocktranslate %}</small>
-        <div class="flex gap-2 mt-2">
+               class="form-control" />
+        <small class="fg-3">{% blocktranslate %}Your email address is still pending verification.{% endblocktranslate %}</small>
+        <div class="d-flex gap-2 mt-2">
           <button form="pending-email"
                   type="submit"
                   name="action_send"
@@ -49,14 +49,14 @@
             <button form="pending-email"
                     type="submit"
                     name="action_remove"
-                    class="btn btn-danger btn-sm">{% trans 'Cancel Change' %}</button>
+                    class="btn btn-solid theme-danger btn-sm">{% trans 'Cancel Change' %}</button>
           {% endif %}
         </div>
       </div>
     {% endif %}
     {% render_text_input form.email %}
-    <div class="mt-4">
-      <button name="action_add" type="submit" class="btn btn-primary">{% trans "Change Email" %}</button>
+    <div class="mt-5">
+      <button name="action_add" type="submit" class="btn btn-solid theme-primary">{% trans "Change Email" %}</button>
     </div>
   </form>
   {% if new_emailaddress %}

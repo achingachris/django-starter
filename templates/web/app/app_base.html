@@ -8,27 +8,28 @@
 {% block body %}
   {% block notifications %}{% endblock %}
   <div id="htmx-error"
-       class="hidden border-b border-red-200 bg-red-50 text-sm text-red-700"
-       role="alert">
-    <div class="flex items-center justify-between px-4 py-3">
-      <span>{% translate "An error occurred while loading the content. Please try again." %}</span>
-      <button class="btn btn-ghost btn-sm"
-              onclick="this.closest('[role=alert]').classList.add('hidden')">
-        <i class="fa fa-times"></i>
-      </button>
+       class="alert theme-danger rounded-0 position-relative pe-10"
+       role="alert"
+       hidden>
+    <div class="alert-title fw-normal">
+      {% translate "An error occurred while loading the content. Please try again." %}
     </div>
+    <button type="button"
+            class="btn-close position-absolute top-0 end-0 m-2"
+            aria-label="{% translate 'Close' %}"
+            onclick="this.closest('[role=alert]').hidden = true"></button>
   </div>
-  <section class="section"
-           hx-on::response-error="document.getElementById('htmx-error').classList.remove('hidden')">
-    <div class="container flex flex-row">
-      <div class="w-64 hidden lg:flex lg:sticky lg:top-21 lg:self-start">
+  <div class="container py-7"
+       hx-on::response-error="document.getElementById('htmx-error').hidden = false">
+    <div class="d-flex gap-7">
+      <aside class="d-none lg:d-block flex-shrink-0 sticky-top align-self-start app-sidebar">
         {% block sidebar-nav %}
           {% include "web/components/app_nav.html" %}
         {% endblock %}
-      </div>
-      <div class="w-full min-w-0">
+      </aside>
+      <div class="flex-grow-1 min-w-0">
         {% block app %}{% endblock %}
       </div>
     </div>
-  </section>
+  </div>
 {% endblock %}

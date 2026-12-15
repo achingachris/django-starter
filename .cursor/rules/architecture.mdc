@@ -14,10 +14,15 @@ alwaysApply: true
   HTMX is used for interactions which require accessing the backend, and Alpine.js is used for
   browser-only interactions.
 - There is no JavaScript bundler. Site-wide JavaScript is a plain script at `static/javascript/site.js`;
-  htmx, Alpine.js and Font Awesome are copied from `node_modules` into `static/vendor/` by `npm run build`.
-- CSS is written in `assets/styles/site.css` and compiled by the Tailwind CLI into `static/css/site.css`.
-- The front end uses Tailwind (Version 4) with plain utility classes and no component library.
+  htmx, Alpine.js, Bootstrap's JS, shadcn-bootstrap's CSS and Font Awesome are copied from `node_modules` into
+  `static/vendor/` by `npm run build`.
+- Styling is [shadcn-bootstrap](https://github.com/achingachris/shadcn-bootstrap) (shadcn/ui for Bootstrap 6) on our
+  own Bootstrap 6 build. `npm run build` compiles `assets/styles/bootstrap.scss` (Bootstrap's Sass options) into
+  `static/css/bootstrap.css` and `assets/styles/site.scss` (theme tokens and project CSS) into `static/css/site.css`.
 <!-- <<< web -->
+- Every page extends `templates/base.html`, which loads Bootstrap 6 and shadcn-bootstrap: from `static/` in full-stack
+  projects, and from jsDelivr in API-only projects (whose only pages are the error pages and `templates/api/landing.html`,
+  the API docs index served at `/api/` and, in API-only projects, at `/`).
 - Background jobs use Django's built-in tasks framework (`django.tasks`) with the immediate backend;
   there is no Celery, broker, or worker. Periodic work runs as management commands from cron.
 

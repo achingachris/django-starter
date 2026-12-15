@@ -5,24 +5,24 @@
 {% load form_tags %}
 
 {% block body %}
-  <div class="flex justify-center my-8">
-    <div class="w-96 max-w-full rounded-lg border border-gray-200 bg-white p-8">
-      <div>
-        <h2 class="text-center text-2xl font-bold">{% translate "Sign In" %}</h2>
-        <form class="mt-6 space-y-6" method="post">
+  <div class="container d-flex justify-content-center py-12">
+    <div class="card w-100 auth-panel">
+      <div class="card-body">
+        <h2 class="text-center fs-2xl fw-bold">{% translate "Sign In" %}</h2>
+        <form class="mt-7 d-grid gap-7" method="post">
           {% csrf_token %}
           {{ form.non_field_errors }}
           {% render_field form.login %}
           {% render_field form.password %}
           <div>
-            <input class="btn btn-primary w-full"
+            <input class="btn btn-solid theme-primary w-100"
                    type="submit"
                    value="{% translate "Sign In" %}" />
           </div>
         </form>
         {% if LOGIN_BY_CODE_ENABLED %}
-          <p class="text-center text-gray-500">
-            <a class="text-sm muted-link" href="{{ request_login_code_url }}">{% translate "Mail me a sign-in code" %}</a>
+          <p class="text-center fg-3">
+            <a class="small muted-link" href="{{ request_login_code_url }}">{% translate "Mail me a sign-in code" %}</a>
           </p>
         {% endif %}
       </div>

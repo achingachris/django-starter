@@ -4,7 +4,7 @@
 
 {% block content %}
   {% if process == "connect" %}
-    <h1 class="text-3xl font-bold mb-2">
+    <h1 class="fs-3xl fw-bold mb-2">
       {% blocktranslate trimmed with provider.name as provider %}
         Connect {{ provider }}
       {% endblocktranslate %}
@@ -28,6 +28,6 @@
   {% endif %}
   <form method="post" class="mt-2">
     {% csrf_token %}
-    <button class="btn btn-primary" type="submit">{% translate "Continue" %}</button>
+    <button class="btn btn-solid theme-primary" type="submit">{% translate "Continue" %}</button>
   </form>
 {% endblock %}

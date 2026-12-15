@@ -1,0 +1,6 @@
+// Our build of Bootstrap 6, compiled by `npm run build:bootstrap` into static/css/bootstrap.css.
+// Change Bootstrap's build-time options here (feature flags, breakpoints, extra theme colours).
+// Colours, radius and fonts are shadcn-bootstrap tokens, not Sass variables: change those in site.scss.
+@use "bootstrap/scss/bootstrap" with (
+  $enable-smooth-scroll: true
+);

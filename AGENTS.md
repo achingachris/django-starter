@@ -11,10 +11,15 @@
   HTMX is used for interactions which require accessing the backend, and Alpine.js is used for
   browser-only interactions.
 - There is no JavaScript bundler. Site-wide JavaScript is a plain script at `static/javascript/site.js`;
-  htmx, Alpine.js and Font Awesome are copied from `node_modules` into `static/vendor/` by `npm run build`.
-- CSS is written in `assets/styles/site.css` and compiled by the Tailwind CLI into `static/css/site.css`.
-- The front end uses Tailwind (Version 4) with plain utility classes and no component library.
+  htmx, Alpine.js, Bootstrap's JS, shadcn-bootstrap's CSS and Font Awesome are copied from `node_modules` into
+  `static/vendor/` by `npm run build`.
+- Styling is [shadcn-bootstrap](https://github.com/achingachris/shadcn-bootstrap) (shadcn/ui for Bootstrap 6) on our
+  own Bootstrap 6 build. `npm run build` compiles `assets/styles/bootstrap.scss` (Bootstrap's Sass options) into
+  `static/css/bootstrap.css` and `assets/styles/site.scss` (theme tokens and project CSS) into `static/css/site.css`.
 <!-- <<< web -->
+- Every page extends `templates/base.html`, which loads Bootstrap 6 and shadcn-bootstrap: from `static/` in full-stack
+  projects, and from jsDelivr in API-only projects (whose only pages are the error pages and `templates/api/landing.html`,
+  the API docs index served at `/api/` and, in API-only projects, at `/`).
 - Background jobs use Django's built-in tasks framework (`django.tasks`) with the immediate backend;
   there is no Celery, broker, or worker. Periodic work runs as management commands from cron.
 
@@ -123,12 +128,12 @@ make uv run '<command> <args>'  # Run a Python command
 make npm-install      # Install npm packages
 make npm-install package-name  # Install specific package
 make npm-uninstall package-name  # Uninstall package
-make npm-dev          # Rebuild the CSS whenever templates change (Tailwind CLI --watch)
+make npm-dev          # Rebuild site.css whenever assets/styles/ changes (sass --watch)
 make npm-build        # Build the minified CSS and copy vendored JS/fonts into static/
 ```
 
-Note: new Tailwind classes only show up after a rebuild, so run `make npm-dev` in a second
-terminal while editing templates. The last built CSS keeps serving when the watcher is off.
+Note: template edits need no CSS rebuild (Bootstrap ships every utility). Run `make npm-dev` only while
+editing `assets/styles/`; after changing `bootstrap.scss`, run `make npm-build`.
 
 <!-- <<< web -->
 ### Creating a new app
@@ -205,10 +210,15 @@ and extend `apps.utils.models.BaseModel` in its models.
 - Prefer using alpine.js for page-level JavaScript, and avoid inline `<script>` tags where possible.
 - Break re-usable template components into separate templates with `{% include %}` statements.
   These normally go into a `components` folder.
-- Style with plain Tailwind utility classes and the default Tailwind palette (gray for neutrals, red/green/amber/blue for status).
-- The only shared component classes are the button (`btn`, `btn-primary`, `btn-outline`, `btn-ghost`, `btn-danger`, `btn-xs`/`btn-sm`/`btn-lg`),
-  form control (`form-input`, `form-checkbox`) and sidebar nav (`nav-title`, `nav-link`, `nav-link-active`) classes defined in
-  `assets/styles/app/tailwind/app-components.css`. Do not add a component library; keep the CSS setup minimal.
+- Style with Bootstrap 6 and shadcn-bootstrap classes: components such as `btn btn-solid theme-primary`, `btn-outline`,
+  `btn-text`, `card`, `alert`, `badge`, `table`, `form-control`, `check`, `nav nav-pills` and `drawer`, and Bootstrap 6
+  utilities (`d-flex`, `gap-5`, `fg-3` for muted text, `fs-xl`, responsive prefixes such as `lg:d-flex`). Copy markup
+  from the shadcn-bootstrap examples (`node_modules/shadcn-bootstrap/dist/registry/*/*.example.html`).
+- Theme with shadcn-bootstrap tokens (`--primary`, `--radius`, `--font-sans`, ...) in `assets/styles/site.scss`; change
+  Bootstrap's build options in `assets/styles/bootstrap.scss`. Add a project class to `site.scss` only when no utility
+  fits. Do not add another component library.
+- Templates kept by the API-only variant (`templates/base.html`, `error_base.html`, the error pages and `templates/api/`)
+  may use only Bootstrap 6 and shadcn-bootstrap classes: that variant loads them from the CDN without `site.css`.
 
 ## JavaScript Code Guidelines
 
@@ -231,5 +241,5 @@ and extend `apps.utils.models.BaseModel` in its models.
 
 ### Build System
 
-- There is no JavaScript build. `npm run build` compiles the Tailwind CSS and copies vendored libraries into `static/`.
+- There is no JavaScript build. `npm run build` compiles the Bootstrap and site CSS with Sass and copies vendored libraries into `static/`.
 <!-- <<< web -->

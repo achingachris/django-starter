@@ -4,7 +4,7 @@
 }
 
 #progress-bar-message {
-  color: var(--gray);
+  color: var(--muted-foreground);
 }
 
 .add-loading-dots:after {

@@ -28,8 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="django-starter-cdc",
         description="Generate a new Django 6.1 project from django-starter. Run it with no arguments to be asked "
-        "for the project name and type: full (templates, HTMX, Alpine.js and Tailwind) or API-only "
-        "(DRF + allauth headless with OpenAPI docs, no templates or npm), and whether users must confirm "
+        "for the project name and type: full (templates, HTMX, Alpine.js and shadcn-bootstrap) or API-only "
+        "(DRF + allauth headless with OpenAPI docs, no npm), and whether users must confirm "
         "their email address.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -93,8 +93,8 @@ def prompt_name() -> str:
 def prompt_api() -> bool:
     """Ask which project type to generate. Returns True for API-only."""
     print("Project type:")
-    print("  1) Full: Django templates, HTMX, Alpine.js and Tailwind, plus the API")
-    print("  2) API only: DRF + allauth headless with OpenAPI docs, no templates or npm")
+    print("  1) Full: Django templates, HTMX, Alpine.js and a custom shadcn-bootstrap build (npm), plus the API")
+    print("  2) API only: DRF + allauth headless with OpenAPI docs; shadcn-bootstrap from a CDN for the few pages")
     while True:
         answer = ask("Choose 1 or 2 [1]: ")
         if answer in ("", "1"):

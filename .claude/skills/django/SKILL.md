@@ -126,13 +126,13 @@ has to keep, point them at a password manager, not a wiki, notes app, or repo fi
 
 ### Templates and frontend
 
-`AGENTS.md` owns the template and frontend rules (two-space indent, plain Tailwind
-utilities, HTMX for server-backed interactions, Alpine.js for browser-only,
-components via `{% include %}`, CSS compiled by the Tailwind CLI and loaded with
+`AGENTS.md` owns the template and frontend rules (two-space indent, Bootstrap 6 and
+shadcn-bootstrap classes, HTMX for server-backed interactions, Alpine.js for browser-only,
+components via `{% include %}`, CSS compiled by Sass and loaded with
 `{% static %}`). The one rule worth restating because it is easy to violate
-casually: **no inline `<style>` blocks in templates** — styling comes from Tailwind
-utilities (plus the few component classes in `assets/styles/app/tailwind/`), and anything
-genuinely custom goes in `assets/styles/`.
+casually: **no inline `<style>` blocks in templates** — styling comes from Bootstrap 6
+utilities and shadcn-bootstrap components, theme changes are tokens in `assets/styles/site.scss`,
+and anything genuinely custom goes in `assets/styles/`.
 
 ### Running commands and finishing a change
 
