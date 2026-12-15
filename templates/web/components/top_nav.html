@@ -6,6 +6,7 @@
   Below lg the links collapse into a drawer opened by the toggler; from lg up they sit inline,
   matching the app sidebar's breakpoint (templates/web/app/app_base.html).
   Once the page scrolls, Alpine adds navbar-scrolled and the header turns see-through (assets/styles/site.scss).
+  The moon/sun button switches between the light (default) and dark themes (static/javascript/theme.js).
 {% endcomment %}
 <nav class="navbar lg:navbar-expand navbar-floating"
      aria-label="{% translate 'Main' %}"
@@ -49,6 +50,11 @@
                  href="{% url 'web:home' %}">{% translate "Home" %}</a>
             </li>
           {% endblock %}
+          {% if not user.is_authenticated %}
+            <li class="nav-item sm:d-none">
+              <a class="nav-link" href="{% url 'account_login' %}">{% translate "Log in" %}</a>
+            </li>
+          {% endif %}
         </ul>
         {% block drawer_extra %}{% endblock %}
       </div>
@@ -58,6 +64,46 @@
               aria-label="{% translate 'Close' %}"></button>
     </dialog>
     <div class="navbar-actions">
+      <button type="button"
+              class="btn btn-text btn-icon btn-sm"
+              x-data="{ dark: SiteTheme.current() === 'dark' }"
+              @click="dark = !dark; SiteTheme.set(dark ? 'dark' : 'light')"
+              :aria-pressed="dark.toString()"
+              aria-pressed="false"
+              aria-label="{% translate 'Dark mode' %}"
+              title="{% translate 'Toggle dark mode' %}">
+        <svg x-show="!dark"
+             xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg x-show="dark"
+             x-cloak
+             xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
       <button id="pwa-install-button"
               class="btn btn-text btn-sm"
               type="button"
@@ -66,7 +112,9 @@
         {% translate "Install App" %}
       </button>
       {% if not user.is_authenticated %}
-        <a class="btn btn-outline btn-sm" href="{% url 'account_login' %}">{% translate "Log in" %}</a>
+        {# On phones there is no room for both buttons: "Log in" moves into the drawer above. #}
+        <a class="btn btn-outline btn-sm d-none sm:d-inline-flex"
+           href="{% url 'account_login' %}">{% translate "Log in" %}</a>
         <a class="btn btn-solid theme-primary btn-sm"
            href="{% url 'account_signup' %}">{% translate "Sign up" %}</a>
       {% endif %}
