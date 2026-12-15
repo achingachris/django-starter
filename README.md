@@ -263,7 +263,10 @@ top of Bootstrap 6, which `npm run build` turns into three stylesheets, loaded i
 Bootstrap's JavaScript (dialogs, drawers, dropdowns), htmx, Alpine.js and Font Awesome are copied
 as-is into `static/vendor/` by the same build, and the site's own JavaScript is a plain script at
 `static/javascript/site.js`. Templates load everything with `{% static %}`. For component markup,
-copy from the shadcn-bootstrap examples in `node_modules/shadcn-bootstrap/dist/registry/`.
+copy from the shadcn-bootstrap examples in `node_modules/shadcn-bootstrap/dist/registry/<component>/`.
+For whole pages and page sections (login, dashboard, settings, marketing and more), copy the body of a
+block's plain HTML page in `node_modules/shadcn-bootstrap/dist/registry/blocks/<name>/html/`; those pages
+link their CSS and JS from the CDN, which the templates already load from `static/`.
 
 Light and dark mode follow the operating system; set `data-bs-theme="light"` or `"dark"` on `<html>`
 to force one. shadcn-bootstrap needs a recent browser (Chrome/Edge 138+, Firefox 147+, Safari 26+),

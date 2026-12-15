@@ -213,7 +213,9 @@ and extend `apps.utils.models.BaseModel` in its models.
 - Style with Bootstrap 6 and shadcn-bootstrap classes: components such as `btn btn-solid theme-primary`, `btn-outline`,
   `btn-text`, `card`, `alert`, `badge`, `table`, `form-control`, `check`, `nav nav-pills` and `drawer`, and Bootstrap 6
   utilities (`d-flex`, `gap-5`, `fg-3` for muted text, `fs-xl`, responsive prefixes such as `lg:d-flex`). Copy markup
-  from the shadcn-bootstrap examples (`node_modules/shadcn-bootstrap/dist/registry/*/*.example.html`).
+  from the shadcn-bootstrap examples (`node_modules/shadcn-bootstrap/dist/registry/*/*.example.html`), and whole pages
+  or page sections from its blocks (`node_modules/shadcn-bootstrap/dist/registry/blocks/<name>/html/`); take only the
+  body markup, since those pages link their CSS and JS from the CDN.
 - Theme with shadcn-bootstrap tokens (`--primary`, `--radius`, `--font-sans`, ...) in `assets/styles/site.scss`; change
   Bootstrap's build options in `assets/styles/bootstrap.scss`. Add a project class to `site.scss` only when no utility
   fits. Do not add another component library.
