@@ -50,18 +50,21 @@
   hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
 {% endblock body_attrs %}
 {% block body_wrapper %}
-  {% block top_nav %}
-    {% include 'web/components/top_nav.html' %}
-  {% endblock %}
-  {% block messages %}
-    {% include 'web/components/messages.html' %}
-  {% endblock messages %}
-  <main>
-    {% block body %}
-    {% endblock body %}
-  </main>
-  {% block footer %}
-    {% include 'web/components/footer.html' %}
-  {% endblock footer %}
+  {# Full-height column so the floating footer sits at the bottom of short pages. #}
+  <div class="d-flex min-vh-100 flex-column">
+    {% block top_nav %}
+      {% include 'web/components/top_nav.html' %}
+    {% endblock %}
+    {% block messages %}
+      {% include 'web/components/messages.html' %}
+    {% endblock messages %}
+    <main class="flex-grow-1">
+      {% block body %}
+      {% endblock body %}
+    </main>
+    {% block footer %}
+      {% include 'web/components/footer.html' %}
+    {% endblock footer %}
+  </div>
   {% include 'web/components/messages-js.html' %}
 {% endblock body_wrapper %}
