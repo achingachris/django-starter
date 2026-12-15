@@ -1,18 +1,21 @@
-{% extends "web/app/app_base.html" %}
+{% extends "account/base.html" %}
 
 {% load i18n %}
 
+{% comment %}
+  Shown when a sign-in with a provider fails (cancelled, denied, or misconfigured). The person is signed
+  out at this point, so it uses the signed-out card rather than the app shell.
+{% endcomment %}
 {% block page_title %}
-  {% translate "Authentication Error" %}
+  {% translate "Sign-in failed" %}
 {% endblock %}
-{% block sidebar-nav %}
-  {% with 'profile' as active_tab %}
-    {{ block.super }}
-  {% endwith %}
+{% block auth_title %}
+  {% translate "Sign-in failed" %}
 {% endblock %}
-{% block app %}
-  <div>
-    <h1 class="fs-3xl fw-bold mb-2">{% translate "Social Network Login Failure" %}</h1>
-    <p class="fs-xl mb-1">{% translate "An error occurred while attempting to login via your social network account." %}</p>
-  </div>
-{% endblock app %}
+{% block auth_description %}
+  {% translate "Something went wrong while signing you in with your third-party account." %}
+{% endblock %}
+{% block content %}
+  <a class="btn btn-solid theme-primary w-100"
+     href="{% url 'account_login' %}">{% translate "Back to sign in" %}</a>
+{% endblock %}

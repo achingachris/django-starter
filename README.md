@@ -69,6 +69,7 @@ directly; it is the full variant.
 - [Everyday commands](#everyday-commands)
 - [Database](#database)
 - [API & authentication](#api--authentication)
+  - [Sign in with Google](#sign-in-with-google)
 <!-- >>> web -->
 - [Front end](#front-end)
 <!-- <<< web -->
@@ -242,6 +243,35 @@ set `FRONTEND_URL` and adjust `HEADLESS_FRONTEND_URLS` to match its routes.
 Here it is off, so the regular pages (`/accounts/login/` etc.) keep working alongside the API.
 <!-- <<< web -->
 
+### Sign in with Google
+
+Google sign-in uses allauth's Google provider. It is off until you give it an OAuth client:
+
+1. In [Google Cloud Console][google-credentials], configure the OAuth consent screen, then create
+   an **OAuth client ID** of type **Web application**.
+2. Add the authorized redirect URIs: `http://localhost:8000/accounts/google/login/callback/` for local
+   development and `https://<your-domain>/accounts/google/login/callback/` for production. They must
+   match exactly, trailing slash included.
+3. Put the client's values in `.env` (and `.env.prod`):
+
+   ```bash
+   GOOGLE_CLIENT_ID="1234-abcd.apps.googleusercontent.com"
+   GOOGLE_CLIENT_SECRET="GOCSPX-..."
+   ```
+
+4. Restart the server.
+<!-- >>> web -->
+   A **Continue with Google** button then appears on the sign-in and sign-up pages, and
+   signed-in users can link Google from **Connected accounts** (`/accounts/3rdparty/`).
+<!-- <<< web -->
+
+The client is configured in `SOCIALACCOUNT_PROVIDERS` in `config/settings/base.py`, so no
+`SocialApp` row in the admin is needed. Because Google only returns verified addresses, signing in
+with Google using the email of an existing account signs in to that account and links Google to it
+(`SOCIALACCOUNT_EMAIL_AUTHENTICATION`). A front end using allauth headless starts the same flow
+with `POST /_allauth/browser/v1/auth/provider/redirect` (`provider=google`); an app client that
+already has a Google ID token posts it to `/_allauth/app/v1/auth/provider/token`.
+
 ---
 
 <!-- >>> web -->
@@ -365,6 +395,7 @@ Configuration is read from environment variables (via `.env` locally). `make ini
 | `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` | `smtp.resend.com` / `587` / `resend` | Override to use another SMTP provider. |
 | `DJANGO_PORT` | `8000` | Dev server port. |
 | `POSTGRES_PORT` / `REDIS_PORT` | `5432` / `6379` | Docker service ports. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | *(empty)* | Google OAuth client for "Sign in with Google". Google stays off until both are set. See [Sign in with Google](#sign-in-with-google). |
 | `FRONTEND_URL` | `http://localhost:3000` | Front end that account-email links point at when `HEADLESS_ONLY` is on. |
 
 ¹ `.env.example` ships with `ENABLE_DEBUG_TOOLBAR=True` for convenience.
@@ -477,6 +508,7 @@ released under the MIT license; see `LICENSE`.
 <!-- References -->
 
 [django-allauth]: https://docs.allauth.org/
+[google-credentials]: https://console.cloud.google.com/apis/credentials
 [uv]: https://docs.astral.sh/uv/
 [uv-install]: https://docs.astral.sh/uv/getting-started/installation/
 [follow-these-instructions]: https://stackoverflow.com/a/57042516/8207

@@ -64,6 +64,7 @@ THIRD_PARTY_APPS = [
     "allauth",  # allauth account/registration management
     "allauth.account",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "allauth.headless",
     # >>> web
     "django_htmx",
@@ -263,6 +264,27 @@ ACCOUNT_EMAIL_VERIFICATION = "mandatory" if ACCOUNT_EMAIL_VERIFICATION_ENABLED e
 # "Sign in with a code" mails a one-time code to the address. It follows the verification toggle by
 # default, because without verified addresses a code could log someone into the wrong account.
 ACCOUNT_LOGIN_BY_CODE_ENABLED = env.bool("ACCOUNT_LOGIN_BY_CODE_ENABLED", default=ACCOUNT_EMAIL_VERIFICATION_ENABLED)
+
+# Social login. Google is offered on the sign-in and sign-up pages once GOOGLE_CLIENT_ID and
+# GOOGLE_CLIENT_SECRET are set; without them it stays hidden. See README.md "Sign in with Google".
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APPS": (
+            [{"client_id": GOOGLE_CLIENT_ID, "secret": GOOGLE_CLIENT_SECRET}]
+            if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET
+            else []
+        ),
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "OAUTH_PKCE_ENABLED": True,
+    },
+}
+# Google only returns verified addresses, so a Google sign-in with the email of an existing account
+# signs in to that account and links Google to it, instead of failing on the duplicate email.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # >>> web
 ACCOUNT_FORMS = {

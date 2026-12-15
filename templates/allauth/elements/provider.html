@@ -8,8 +8,12 @@
 <a class="btn btn-outline" href="{{ attrs.href }}">
   <i class="fa-brands fa-{{ attrs.provider_id }}" aria-hidden="true"></i>
   {% if process == "connect" %}
-    {% blocktranslate trimmed with name=attrs.name %}Connect {{ name }}{% endblocktranslate %}
+    {% blocktranslate trimmed with name=attrs.name %}
+      Connect {{ name }}
+    {% endblocktranslate %}
   {% else %}
-    {% blocktranslate trimmed with name=attrs.name %}Continue with {{ name }}{% endblocktranslate %}
+    {% blocktranslate trimmed with name=attrs.name %}
+      Continue with {{ name }}
+    {% endblocktranslate %}
   {% endif %}
 </a>

@@ -7,7 +7,7 @@
   list of connected accounts, then the providers that can be added.
 {% endcomment %}
 {% block page_title %}
-  {% translate "Account Connections" %}
+  {% translate "Connected accounts" %}
 {% endblock %}
 {% block sidebar-nav %}
   {% with 'profile' as active_tab %}
@@ -25,7 +25,7 @@
             class="d-flex flex-column gap-3">
         {% csrf_token %}
         {% if form.non_field_errors %}
-          <div id="errorMsg">{{ form.non_field_errors }}</div>
+          <div id="connections-errors">{{ form.non_field_errors }}</div>
         {% endif %}
         <ul class="settings-panel border list-unstyled mb-0">
           {% for base_account in form.accounts %}
@@ -36,7 +36,8 @@
                        type="radio"
                        name="account"
                        value="{{ base_account.id }}" />
-                <label class="d-flex flex-column mb-0" for="id_account_{{ base_account.id }}">
+                <label class="d-flex flex-column mb-0"
+                       for="id_account_{{ base_account.id }}">
                   <span class="fw-medium">{{ account.get_brand.name }}</span>
                   <span class="fg-3 small">{{ account }}</span>
                 </label>
