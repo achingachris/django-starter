@@ -15,9 +15,15 @@
 <link rel="manifest" href="{% static 'images/favicons/site.webmanifest' %}" />
 <link rel="mask-icon"
       href="{% static 'images/favicons/safari-pinned-tab.svg' %}"
-      color="#5bbad5" />
+      color="#004031" />
 <link rel="shortcut icon" href="{% static 'images/favicons/favicon.ico' %}" />
-<meta name="msapplication-TileColor" content="#603cba" />
+<meta name="msapplication-TileColor" content="#004031" />
 <meta name="msapplication-config"
       content="{% static 'images/favicons/browserconfig.xml' %}" />
-<meta name="theme-color" content="#ffffff" />
+{# Browser UI colour: the page background of the light and dark themes (assets/styles/site.scss). #}
+<meta name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fbfefd" />
+<meta name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#05110d" />

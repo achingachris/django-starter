@@ -16,6 +16,16 @@ def get_title(project_meta, page_title=None):
 
 
 @register.filter
+def with_site_name(text, project_meta):
+    """The page title for <title>: ``text`` followed by the site name, or the site's default title.
+
+    Used with ``{% filter %}`` around the ``page_title`` block in web/base.html, so a template that overrides
+    the block (or a view that passes ``page_title``) gets the site name appended without repeating it.
+    """
+    return get_title(project_meta, str(text).strip())
+
+
+@register.filter
 def get_description(project_meta, page_description=None):
     return page_description or project_meta["DESCRIPTION"]
 

@@ -1,6 +1,6 @@
 {
-    "name": "ChrisDevCode",
-    "short_name": "ChrisDevCode",
+    "name": "django-starter",
+    "short_name": "django-starter",
     "description": "A Django starter app with auth, roles and offline support.",
     "start_url": "/",
     "scope": "/",
@@ -16,7 +16,7 @@
             "type": "image/png"
         }
     ],
-    "theme_color": "#ffffff",
-    "background_color": "#ffffff",
+    "theme_color": "#004031",
+    "background_color": "#fbfefd",
     "display": "standalone"
 }

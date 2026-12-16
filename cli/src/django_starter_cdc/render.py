@@ -10,8 +10,9 @@ from pathlib import Path
 # only makes sense in the starter repo itself and is always dropped.
 BLOCK_MARKER = re.compile(r"^\s*(#|<!--|\{#)\s*(>>>|<<<)\s*(web|starter)\b")
 
-# `# api-only: <code>` is a commented-out line that the API variant uncomments.
-API_ONLY = re.compile(r"^(\s*)# api-only: (.*)$")
+# `# api-only: <code>` (or `{# api-only: <code> #}` in a template) is a commented-out line that the API variant
+# uncomments; the full variant drops it.
+API_ONLY = re.compile(r"^(\s*)(?:# api-only: (.*)|\{# api-only: (.*) #\})$")
 
 # Removed from the API variant. Entries ending in "/" are directories.
 API_REMOVED_PATHS = (
@@ -44,8 +45,21 @@ API_REMOVED_PATHS = (
     ".cursor/rules/javascript-guidelines.mdc",
 )
 
-# Kept in the API variant even though a parent is in API_REMOVED_PATHS: allauth still sends these emails.
-API_KEPT_PATHS = ("templates/account/email/",)
+# Kept in the API variant even though a parent is in API_REMOVED_PATHS: allauth still sends these emails, and the
+# API landing and error pages are styled with shadcn-bootstrap from the CDN (see templates/base.html).
+API_KEPT_PATHS = (
+    "templates/account/email/",
+    "templates/api/",
+    "templates/components/",
+    "templates/base.html",
+    "templates/error_base.html",
+    "templates/400.html",
+    "templates/403.html",
+    "templates/403_csrf.html",
+    "templates/404.html",
+    "templates/429.html",
+    "templates/500.html",
+)
 
 # Removed from every generated project: the generator itself and the workflows that publish it.
 ALWAYS_REMOVED_PATHS = (
@@ -86,7 +100,8 @@ def process_text(text: str, api: bool, path: str = "<text>") -> str:
         api_only = API_ONLY.match(body)
         if api_only:
             if api:
-                out.append(api_only.group(1) + api_only.group(2) + line[len(body) :])
+                code = api_only.group(2) if api_only.group(2) is not None else api_only.group(3)
+                out.append(api_only.group(1) + code + line[len(body) :])
             continue
         out.append(line)
     for tag, start in open_blocks.items():
@@ -171,22 +186,40 @@ def render_tree(root: Path, api: bool, slug: str, email: str = DEFAULT_EMAIL) ->
                 path.write_text(new, encoding="utf-8", newline="")
 
 
-def write_env(root: Path) -> bool:
-    """Create .env from .env.example with a fresh SECRET_KEY. Returns False if there is no .env.example."""
+def set_env_line(text: str, key: str, line: str) -> str:
+    """Replace the first ``KEY=...`` line in env-file text with ``line``, or append it if there is none."""
+    text, count = re.subn(rf"^{re.escape(key)}=[^\r\n]*", lambda _: line, text, count=1, flags=re.MULTILINE)
+    if not count:
+        text = text.rstrip("\n") + f"\n{line}\n"
+    return text
+
+
+def write_env(root: Path, email_verification: bool = True) -> bool:
+    """Create .env from .env.example with a fresh SECRET_KEY and the email-verification choice.
+
+    The choice is also written into .env.prod.example, so `make setup-env-prod` inherits it.
+    Returns False if there is no .env.example.
+    """
     example = root / ".env.example"
     if not example.is_file():
         return False
+    verification_line = f"ACCOUNT_EMAIL_VERIFICATION_ENABLED={email_verification}"
     text = example.read_bytes().decode("utf-8")
-    secret_line = f'SECRET_KEY="{secrets.token_urlsafe(50)}"'
-    text, count = re.subn(r"^SECRET_KEY=[^\r\n]*", lambda _: secret_line, text, count=1, flags=re.MULTILINE)
-    if not count:
-        text = text.rstrip("\n") + f"\n{secret_line}\n"
+    text = set_env_line(text, "SECRET_KEY", f'SECRET_KEY="{secrets.token_urlsafe(50)}"')
+    text = set_env_line(text, "ACCOUNT_EMAIL_VERIFICATION_ENABLED", verification_line)
     (root / ".env").write_text(text, encoding="utf-8", newline="")
+    prod_example = root / ".env.prod.example"
+    if prod_example.is_file():
+        prod_text = prod_example.read_bytes().decode("utf-8")
+        prod_text = set_env_line(prod_text, "ACCOUNT_EMAIL_VERIFICATION_ENABLED", verification_line)
+        prod_example.write_text(prod_text, encoding="utf-8", newline="")
     return True
 
 
-def render_project(root: Path, *, api: bool, slug: str, email: str = DEFAULT_EMAIL) -> None:
+def render_project(
+    root: Path, *, api: bool, slug: str, email: str = DEFAULT_EMAIL, email_verification: bool = True
+) -> None:
     """Turn a copied source tree into the chosen variant of a new project, in place."""
     prune(root, api)
     render_tree(root, api, slug, email)
-    write_env(root)
+    write_env(root, email_verification)

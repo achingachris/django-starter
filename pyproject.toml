@@ -37,6 +37,7 @@ exclude = ["^cli/"]
 module = [
     "allauth.*",
     "environ.*",
+    "loginout_panel.*",
     "sentry_sdk.*",
 ]
 ignore_missing_imports = true
@@ -79,7 +80,7 @@ requires-python = ">=3.14"
 dependencies = [
     "Django>=6.1",
     "argon2-cffi>=25.1.0",
-    "django-allauth[socialaccount]>=65.13.0",
+    "django-allauth[socialaccount]>=65.23.1",
     "django-environ",
     # >>> web
     "django-htmx",
@@ -88,7 +89,6 @@ dependencies = [
     "drf-spectacular",
     "psycopg",
     "redis",
-    "requests",
 ]
 
 [dependency-groups]
@@ -104,7 +104,6 @@ dev = [
     "mypy>=1.18.2",
     "django-stubs>=5.0.0",
     "djangorestframework-stubs>=3.15.0",
-    "types-requests>=2.32.4",
     "django-loginout-panel>=0.1.0",
 ]
 prod = [

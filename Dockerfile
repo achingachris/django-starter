@@ -3,7 +3,7 @@
 # Production image for the Django app.
 #
 # >>> web
-# Stage 1 builds the Tailwind CSS and copies the vendored JS/fonts (into ./static,
+# Stage 1 builds the Bootstrap 6 + shadcn-bootstrap CSS and copies the vendored JS/fonts (into ./static,
 # alongside the committed images/favicons/scripts). Stage 2 installs the production Python dependencies
 # and copies the built assets in, then runs the app under gunicorn.
 
@@ -18,8 +18,8 @@ WORKDIR /code
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Build the assets: the Tailwind CLI compiles assets/styles/site.css into
-# /code/static/css/site.css and htmx/Alpine/Font Awesome are copied into /code/static/vendor.
+# Build the assets: Sass compiles assets/styles/bootstrap.scss and site.scss into /code/static/css/,
+# and Bootstrap's JS, shadcn-bootstrap's CSS, htmx, Alpine and Font Awesome are copied into /code/static/vendor.
 COPY . .
 RUN npm run build
 # <<< web

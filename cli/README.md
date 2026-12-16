@@ -1,7 +1,7 @@
 # django-starter-cdc
 
 Generate a new Django 6.1 project from [django-starter](https://github.com/achingachris/django-starter):
-either a full-stack app (Django templates, HTMX, Alpine.js, Tailwind) or an API-only backend
+either a full-stack app (Django templates, HTMX, Alpine.js, shadcn-bootstrap) or an API-only backend
 (Django REST Framework + allauth headless).
 
 The generator has no dependencies of its own. It needs **Python 3.14 or newer**: on an older Python,
@@ -47,8 +47,8 @@ Run the one command and answer two questions:
 $ django-starter-cdc
 Project name: myproject
 Project type:
-  1) Full: Django templates, HTMX, Alpine.js and Tailwind, plus the API
-  2) API only: DRF + allauth headless with OpenAPI docs, no templates or npm
+  1) Full: Django templates, HTMX, Alpine.js and a custom shadcn-bootstrap build (npm), plus the API
+  2) API only: DRF + allauth headless with OpenAPI docs; shadcn-bootstrap from a CDN for the few pages
 Choose 1 or 2 [1]:
 ```
 
@@ -78,7 +78,7 @@ and open <http://localhost:8000/admin/> and <http://localhost:8000/api/schema/sw
 
 ```
 django-starter-cdc [<name>] [--api | --full] [--email EMAIL] [--ref REF | --source PATH]
-                   [--no-install] [--no-git] [--dir PATH]
+                   [--no-email-verification] [--no-install] [--no-git] [--dir PATH]
 ```
 
 | Option | What it does |
@@ -89,6 +89,7 @@ django-starter-cdc [<name>] [--api | --full] [--email EMAIL] [--ref REF | --sour
 | `--email EMAIL` | Address used for `ADMINS`, `DEFAULT_FROM_EMAIL` and the API contact (default `admin@example.com`). |
 | `--ref REF` | Download a branch, tag or commit instead of the matching release, e.g. `--ref main`. |
 | `--source PATH` | Copy a local django-starter checkout instead of downloading. `.git`, `node_modules`, `.venv`, `.env`, `db.sqlite3` and build output are left out. |
+| `--no-email-verification` | Let users sign in without confirming their email address, which also turns off sign-in by code. Writes `ACCOUNT_EMAIL_VERIFICATION_ENABLED=False` to `.env` and `.env.prod.example`. Without the flag you are asked (default: verification on); without a terminal, verification stays on. |
 | `--no-install` | Skip `make init`; the manual setup steps are printed instead. |
 | `--no-git` | Skip `git init`. |
 | `--dir PATH` | Parent directory to create the project in (default: the current directory). |
@@ -105,11 +106,13 @@ tasks framework, SQLite for local development and a Docker Compose stack (Postgr
 for production.
 
 **Full (default)** adds the server-rendered web app: Django templates, HTMX and Alpine.js for
-interactivity, Tailwind CSS 4 built with the Tailwind CLI (no JavaScript bundler), allauth's account
-pages, a profile page, sitemaps and meta tags.
+interactivity, [shadcn-bootstrap](https://github.com/achingachris/shadcn-bootstrap) styling on a
+Bootstrap 6 build that you customise (compiled with the `sass` CLI, no JavaScript bundler), allauth's
+account pages, a profile page, sitemaps and meta tags.
 
-**API-only (`--api`)** has no templates (other than the allauth email templates), no front-end assets
-and no npm. allauth runs with `HEADLESS_ONLY = True`, so authentication is a JSON API meant for a
+**API-only (`--api`)** has no npm and no front-end build. Its only pages are a landing page linking to
+the API docs and the error pages, styled with Bootstrap 6 and shadcn-bootstrap loaded from jsDelivr
+(plus the allauth email templates). allauth runs with `HEADLESS_ONLY = True`, so authentication is a JSON API meant for a
 separate front end or mobile app.
 
 ## Authentication API

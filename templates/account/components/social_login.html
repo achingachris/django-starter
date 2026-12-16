@@ -1,0 +1,17 @@
+{% load i18n %}
+{% load socialaccount %}
+
+{% comment %}
+  Third-party sign-in buttons and the "Or continue with email" separator, after shadcn-bootstrap's
+  Login 03 block. Goes inside a form's field-group. Renders nothing until a provider is configured
+  (for Google: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET).
+{% endcomment %}
+{% get_providers as socialaccount_providers %}
+{% if socialaccount_providers %}
+  <div class="form-field" role="group">
+    {% include "socialaccount/snippets/provider_list.html" with process="login" %}
+  </div>
+  <div class="field-separator" role="separator">
+    <span>{% translate "Or continue with email" %}</span>
+  </div>
+{% endif %}

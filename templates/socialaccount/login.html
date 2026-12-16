@@ -2,32 +2,57 @@
 
 {% load i18n %}
 
-{% block content %}
+{% comment %}
+  The confirmation step before handing off to a provider (Google, ...), in the same card as the sign-in page.
+  allauth asks for this POST so a third-party page cannot start a sign-in with a plain link.
+{% endcomment %}
+{% block page_title %}
   {% if process == "connect" %}
-    <h1 class="text-3xl font-bold mb-2">
-      {% blocktranslate trimmed with provider.name as provider %}
-        Connect {{ provider }}
-      {% endblocktranslate %}
-    </h1>
-    <p>
-      {% blocktranslate trimmed with provider.name as provider %}
-        You are about to connect a new third party account from {{ provider }}.
-      {% endblocktranslate %}
-    </p>
+    {% blocktranslate trimmed with provider=provider.name %}
+      Connect {{ provider }}
+    {% endblocktranslate %}
   {% else %}
-    <h1>
-      {% blocktranslate trimmed with provider.name as provider %}
-        Sign In Via {{ provider }}
-      {% endblocktranslate %}
-    </h1>
-    <p>
-      {% blocktranslate trimmed with provider.name as provider %}
-        You are about to sign in using a third party account from {{ provider }}.
-      {% endblocktranslate %}
-    </p>
+    {% blocktranslate trimmed with provider=provider.name %}
+      Continue with {{ provider }}
+    {% endblocktranslate %}
   {% endif %}
-  <form method="post" class="mt-2">
+{% endblock %}
+{% block auth_title %}
+  {% if process == "connect" %}
+    {% blocktranslate trimmed with provider=provider.name %}
+      Connect {{ provider }}
+    {% endblocktranslate %}
+  {% else %}
+    {% blocktranslate trimmed with provider=provider.name %}
+      Continue with {{ provider }}
+    {% endblocktranslate %}
+  {% endif %}
+{% endblock %}
+{% block auth_description %}
+  {% if process == "connect" %}
+    {% blocktranslate trimmed with provider=provider.name %}
+      You are about to connect a new third-party account from {{ provider }}.
+    {% endblocktranslate %}
+  {% else %}
+    {% blocktranslate trimmed with provider=provider.name %}
+      You are about to sign in using a third-party account from {{ provider }}.
+    {% endblocktranslate %}
+  {% endif %}
+{% endblock %}
+{% block content %}
+  <form method="post">
     {% csrf_token %}
-    <button class="btn btn-primary" type="submit">{% translate "Continue" %}</button>
+    <div class="field-group">
+      <div class="form-field" role="group">
+        <button class="btn btn-solid theme-primary" type="submit">{% translate "Continue" %}</button>
+        <p class="form-text text-center">
+          {% if process == "connect" %}
+            <a href="{% url 'socialaccount_connections' %}">{% translate "Back to connected accounts" %}</a>
+          {% else %}
+            <a href="{% url 'account_login' %}">{% translate "Back to sign in" %}</a>
+          {% endif %}
+        </p>
+      </div>
+    </div>
   </form>
 {% endblock %}

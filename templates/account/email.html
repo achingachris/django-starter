@@ -1,79 +1,110 @@
-{% extends "account/base.html" %}
+{% extends "web/app/app_base.html" %}
 
 {% load i18n %}
 {% load form_tags %}
 
-{% block head_title %}
-  {% translate "E-mail Addresses" %}
+{% comment %}
+  Email addresses, in the app shell with the other account pages. The list follows the bordered
+  table of shadcn-bootstrap's Settings 03 block: pick an address, then act on it below the table.
+{% endcomment %}
+{% block page_title %}
+  {% translate "Email addresses" %}
 {% endblock %}
-{% block content %}
-  <h1 class="text-3xl font-bold mb-2">{% translate "E-mail Addresses" %}</h1>
-  {% if user.emailaddress_set.all %}
-    <p>{% translate 'The following e-mail addresses are associated with your account:' %}</p>
-    <form action="{% url 'account_email' %}" class="email_list" method="post">
-      {% csrf_token %}
-      <fieldset class="blockLabels">
-        {% for emailaddress in user.emailaddress_set.all %}
-          <div class="mb-2">
-            <label for="email_radio_{{ forloop.counter }}"
-                   class="{% if emailaddress.primary %}primary_email{% endif %}">
-              <input id="email_radio_{{ forloop.counter }}"
-                     class="accent-gray-900"
-                     type="radio"
-                     name="email"
-                     {% if emailaddress.primary or user.emailaddress_set.count == 1 %}checked="checked"{% endif %}
-                     value="{{ emailaddress.email }}" />
-              {{ emailaddress.email }}
-              <span class="text-sm text-gray-500">
-                {% if emailaddress.verified %}
-                  <span class="text-green-600">{% translate "Verified" %}</span>
-                {% else %}
-                  <span class="text-gray-500">{% translate "Unverified" %}</span>
-                {% endif %}
-                {% if emailaddress.primary %}
-                  <span class="text-blue-600">{% translate "Primary" %}</span>
-                {% endif %}
-              </span>
-            </label>
+{% block sidebar-nav %}
+  {% with 'profile' as active_tab %}
+    {{ block.super }}
+  {% endwith %}
+{% endblock %}
+{% block app %}
+  <div class="settings-page">
+    {% translate "Email addresses" as settings_title %}
+    {% translate "The addresses you can sign in with and receive email at." as settings_description %}
+    {% include "account/components/settings_header.html" with title=settings_title description=settings_description %}
+    {% if user.emailaddress_set.all %}
+      <form action="{% url 'account_email' %}"
+            method="post"
+            class="d-flex flex-column gap-3">
+        {% csrf_token %}
+        <div class="settings-panel border">
+          <div class="table-container">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span class="visually-hidden">{% translate "Select" %}</span>
+                  </th>
+                  <th scope="col">{% translate "Email" %}</th>
+                  <th scope="col">{% translate "Status" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for emailaddress in user.emailaddress_set.all %}
+                  <tr>
+                    <td class="settings-select">
+                      <input class="radio"
+                             id="email_radio_{{ forloop.counter }}"
+                             type="radio"
+                             name="email"
+                             {% if emailaddress.primary or user.emailaddress_set.count == 1 %}checked{% endif %}
+                             value="{{ emailaddress.email }}" />
+                    </td>
+                    <td>
+                      <label for="email_radio_{{ forloop.counter }}"
+                             class="small fw-medium mb-0 text-break">{{ emailaddress.email }}</label>
+                    </td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        {% if emailaddress.verified %}
+                          <span class="badge theme-success">{% translate "Verified" %}</span>
+                        {% else %}
+                          <span class="badge badge-outline">{% translate "Unverified" %}</span>
+                        {% endif %}
+                        {% if emailaddress.primary %}
+                          <span class="badge theme-secondary">{% translate "Primary" %}</span>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
           </div>
-        {% endfor %}
-        <div class="mt-2">
-          <button class="btn btn-primary" type="submit" name="action_primary">{% translate 'Make Primary' %}</button>
-          <button class="btn btn-outline" type="submit" name="action_send">{% translate 'Re-send Verification' %}</button>
-          <button class="btn btn-danger" type="submit" name="action_remove">{% translate 'Remove' %}</button>
         </div>
-      </fieldset>
-    </form>
-  {% else %}
-    <p>
-      <strong>{% translate 'Warning:' %}</strong> {% translate "You currently do not have any e-mail address set up. You should really add an e-mail address so you can receive notifications, reset your password, etc." %}
-    </p>
-  {% endif %}
-  {% if can_add_email %}
-    <hr />
-    <h2 class="text-xl mb-1">{% translate "Add E-mail Address" %}</h2>
-    <form method="post" action="{% url 'account_email' %}" class="add_email">
-      {% csrf_token %}
-      {% render_form_fields form %}
-      <div class="mt-2">
-        <button class="btn btn-primary" name="action_add" type="submit">{% translate "Add E-mail" %}</button>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline btn-sm" type="submit" name="action_primary">{% translate "Make primary" %}</button>
+          <button class="btn btn-outline btn-sm" type="submit" name="action_send">{% translate "Re-send verification" %}</button>
+          <button class="btn btn-solid theme-danger btn-sm"
+                  type="submit"
+                  name="action_remove"
+                  data-confirm="{% translate 'Do you really want to remove the selected email address?' %}"
+                  x-data
+                  @click="confirm($el.dataset.confirm) || $event.preventDefault()">{% translate "Remove" %}</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="alert theme-warning" role="alert">
+        <div class="alert-title">{% translate "No email address" %}</div>
+        <div class="alert-description">
+          {% translate "Add an email address so you can receive notifications and reset your password." %}
+        </div>
       </div>
-    </form>
-  {% endif %}
-{% endblock %}
-{% block page_js %}
-  <script>
-    (function () {
-      var message = "{% translate 'Do you really want to remove the selected e-mail address?' %}";
-      var actions = document.getElementsByName('action_remove');
-      if (actions.length) {
-        actions[0].addEventListener("click", function (e) {
-          console.log('asdlfkjsadlkjflsakjdflksdaj')
-          if (!confirm(message)) {
-            e.preventDefault();
-          }
-        });
-      }
-    })();
-  </script>
+    {% endif %}
+    {% if can_add_email %}
+      <section class="d-flex flex-column gap-4 border-top pt-5 mt-5">
+        <div>
+          <h2 class="h5 mb-1">{% translate "Add email address" %}</h2>
+          <p class="fg-3 small mb-0">{% translate "We'll send a link to confirm it belongs to you." %}</p>
+        </div>
+        <form method="post"
+              action="{% url 'account_email' %}"
+              class="d-flex flex-column gap-4">
+          {% csrf_token %}
+          <div class="field-group settings-fields">{% render_form_fields form %}</div>
+          <div>
+            <button class="btn btn-solid theme-primary" name="action_add" type="submit">{% translate "Add email" %}</button>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+  </div>
 {% endblock %}

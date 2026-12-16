@@ -1,31 +1,47 @@
-{% extends "web/base.html" %}
+{% extends "account/base.html" %}
 
 {% load i18n %}
-{% load static %}
 {% load form_tags %}
 
-{% block body %}
-  <div class="flex justify-center my-8">
-    <div class="w-96 max-w-full rounded-lg border border-gray-200 bg-white p-8">
-      <div>
-        <h2 class="text-center text-2xl font-bold">{% translate "Sign In" %}</h2>
-        <form class="mt-6 space-y-6" method="post">
-          {% csrf_token %}
-          {{ form.non_field_errors }}
-          {% render_field form.login %}
-          {% render_field form.password %}
-          <div>
-            <input class="btn btn-primary w-full"
-                   type="submit"
-                   value="{% translate "Sign In" %}" />
-          </div>
-        </form>
+{% comment %}
+  After shadcn-bootstrap's Login 03 block: "Forgot your password?" beside the password label, the
+  sign-in code as a secondary button (as in Login 01), and the sign-up link under the buttons.
+{% endcomment %}
+{% block page_title %}
+  {% translate "Sign in" %}
+{% endblock %}
+{% block auth_title %}
+  {% translate "Welcome back" %}
+{% endblock %}
+{% block auth_description %}
+  {% translate "Sign in to your account to continue" %}
+{% endblock %}
+{% block content %}
+  <form method="post" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    {{ redirect_field }}
+    <div class="field-group">
+      {% include "account/components/social_login.html" %}
+      {{ form.non_field_errors }}
+      {% render_field form.login %}
+      <div class="form-field" role="group">
+        <div class="d-flex align-items-center">
+          <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <a href="{% url 'account_reset_password' %}" class="ms-auto small">{% translate "Forgot your password?" %}</a>
+        </div>
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+      <div class="form-field" role="group">
+        <button class="btn btn-solid theme-primary" type="submit">{% translate "Sign in" %}</button>
         {% if LOGIN_BY_CODE_ENABLED %}
-          <p class="text-center text-gray-500">
-            <a class="text-sm muted-link" href="{{ request_login_code_url }}">{% translate "Mail me a sign-in code" %}</a>
-          </p>
+          <a class="btn btn-outline" href="{{ request_login_code_url }}">{% translate "Email me a sign-in code" %}</a>
         {% endif %}
+        <p class="form-text text-center">
+          {% translate "Don't have an account?" %}
+          <a href="{{ signup_url }}">{% translate "Sign up" %}</a>
+        </p>
       </div>
     </div>
-  </div>
+  </form>
 {% endblock %}

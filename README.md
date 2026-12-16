@@ -5,7 +5,8 @@
 It ships a custom user model, [django-allauth][] (with a JSON auth API via
 allauth headless), Django REST Framework with an OpenAPI schema, and Django's built-in tasks framework.
 <!-- >>> web -->
-The web front end is server-rendered Django templates with HTMX, Alpine.js and Tailwind CSS 4.
+The web front end is server-rendered Django templates with HTMX, Alpine.js and [shadcn-bootstrap][]
+(shadcn/ui for Bootstrap 6).
 <!-- <<< web -->
 
 This project runs in **two distinct modes**:
@@ -31,13 +32,16 @@ Generate a fresh project from this template with the
 uvx django-starter-cdc
 ```
 
-It asks for the project name and the project type: full (templates, HTMX, Alpine.js, Tailwind) or
-API only (DRF + allauth headless with OpenAPI docs, no templates or npm). To skip the questions, pass
-them: `uvx django-starter-cdc myproject --api` (or `--full`).
+It asks for the project name, the project type: full (templates, HTMX, Alpine.js, shadcn-bootstrap) or
+API only (DRF + allauth headless with OpenAPI docs, no npm), and whether users must
+confirm their email address before signing in (yes by default). To skip the questions, pass them:
+`uvx django-starter-cdc myproject --api` (or `--full`), plus `--no-email-verification` to turn
+verification off.
 
 | | Full (default) | API only (`--api`) |
 |---|---|---|
-| Django templates, HTMX, Alpine.js, Tailwind | ✅ | — |
+| Django templates, HTMX, Alpine.js | ✅ | — |
+| shadcn-bootstrap styling | ✅ customised build served from `static/` | ✅ from jsDelivr (landing and error pages only) |
 | allauth account pages (login, signup, profile) | ✅ | — |
 | Node.js / npm needed | ✅ | — |
 | allauth headless JSON auth API | ✅ | ✅ (`HEADLESS_ONLY = True`) |
@@ -65,6 +69,7 @@ directly; it is the full variant.
 - [Everyday commands](#everyday-commands)
 - [Database](#database)
 - [API & authentication](#api--authentication)
+  - [Sign in with Google](#sign-in-with-google)
 <!-- >>> web -->
 - [Front end](#front-end)
 <!-- <<< web -->
@@ -131,7 +136,8 @@ Override via `DEV_SUPERUSER_EMAIL` / `DEV_SUPERUSER_PASSWORD` in `.env`. This on
 With `ENABLE_DEBUG_TOOLBAR=True`, the toolbar's **"Login / out"** panel
 ([django-loginout-panel][]) toggles between this
 superuser and an anonymous session in one click — handy for checking logged-out views. Its endpoints
-are POST-only, CSRF-protected, and 404 unless `DEBUG` is on and the toolbar is visible.
+are POST-only, CSRF-protected, and 404 unless `DEBUG` is on and the toolbar is visible. They also only
+answer requests from `LOGINOUT_SERVER` (default `127.0.0.1`).
 
 ### 3. Run the app
 
@@ -140,8 +146,8 @@ make start
 ```
 
 <!-- >>> web -->
-`make init` already built the CSS once. While you edit templates or styles, run the Tailwind watcher in a
-second terminal so new utility classes get compiled:
+`make init` already built the CSS once. Template edits need no rebuild. While you edit
+`assets/styles/`, run the Sass watcher in a second terminal:
 
 ```bash
 make npm-dev
@@ -153,7 +159,7 @@ make npm-dev
 <!-- >>> web -->
 Visit **[http://localhost:8000][localhost]** — you should see a fully styled page.
 
-> **Styles not loading?** `static/css/site.css` and `static/vendor/` are build outputs. Run
+> **Styles not loading?** `static/css/` and `static/vendor/` are build outputs. Run
 > `make npm-build` (or `make init`) to create them.
 
 <!-- <<< web -->
@@ -237,23 +243,75 @@ set `FRONTEND_URL` and adjust `HEADLESS_FRONTEND_URLS` to match its routes.
 Here it is off, so the regular pages (`/accounts/login/` etc.) keep working alongside the API.
 <!-- <<< web -->
 
+### Sign in with Google
+
+Google sign-in uses allauth's Google provider. It is off until you give it an OAuth client:
+
+1. In [Google Cloud Console][google-credentials], configure the OAuth consent screen, then create
+   an **OAuth client ID** of type **Web application**.
+2. Add the authorized redirect URIs: `http://localhost:8000/accounts/google/login/callback/` for local
+   development and `https://<your-domain>/accounts/google/login/callback/` for production. They must
+   match exactly, trailing slash included.
+3. Put the client's values in `.env` (and `.env.prod`):
+
+   ```bash
+   GOOGLE_CLIENT_ID="1234-abcd.apps.googleusercontent.com"
+   GOOGLE_CLIENT_SECRET="GOCSPX-..."
+   ```
+
+4. Restart the server.
+<!-- >>> web -->
+   A **Continue with Google** button then appears on the sign-in and sign-up pages, and
+   signed-in users can link Google from **Connected accounts** (`/accounts/3rdparty/`).
+<!-- <<< web -->
+
+The client is configured in `SOCIALACCOUNT_PROVIDERS` in `config/settings/base.py`, so no
+`SocialApp` row in the admin is needed. Because Google only returns verified addresses, signing in
+with Google using the email of an existing account signs in to that account and links Google to it
+(`SOCIALACCOUNT_EMAIL_AUTHENTICATION`). A front end using allauth headless starts the same flow
+with `POST /_allauth/browser/v1/auth/provider/redirect` (`provider=google`); an app client that
+already has a Google ID token posts it to `/_allauth/app/v1/auth/provider/token`.
+
 ---
 
 <!-- >>> web -->
 ## Front end
 
-There is no JavaScript bundler. Styling is Tailwind v4 (plain utility classes, no component library)
-compiled by the [Tailwind CLI][tailwind-cli] from
-`assets/styles/site.css` into `static/css/site.css`. htmx, Alpine.js and Font Awesome are npm
-packages copied as-is into `static/vendor/` by the same build, and the site's own JavaScript is a
-plain script at `static/javascript/site.js`. Templates load everything with `{% static %}`.
+There is no JavaScript bundler. Styling is [shadcn-bootstrap][] (an unofficial port of shadcn/ui) on
+top of Bootstrap 6, which `npm run build` turns into three stylesheets, loaded in this order by
+`templates/base.html`:
+
+1. `static/css/bootstrap.css`: our own Bootstrap 6 build. The [`sass`][dart-sass] CLI compiles
+   `assets/styles/bootstrap.scss`, where you set Bootstrap's Sass options (feature flags,
+   breakpoints, extra theme colours). PostCSS then adds the `--bs-` prefix to its CSS variables
+   (`postcss.config.mjs`), as shadcn-bootstrap expects.
+2. `static/vendor/shadcn-bootstrap.min.css`: shadcn-bootstrap's prebuilt CSS, copied from npm.
+3. `static/css/site.css`: compiled from `assets/styles/site.scss`. It holds the shadcn theme tokens
+   (`--primary`, `--radius`, `--font-sans` and so on; use `light-dark()` for both colour schemes) and
+   the few project classes.
+
+Bootstrap's JavaScript (dialogs, drawers, dropdowns), htmx, Alpine.js and Font Awesome are copied
+as-is into `static/vendor/` by the same build, and the site's own JavaScript is a plain script at
+`static/javascript/site.js`. Templates load everything with `{% static %}`. For component markup,
+copy from the shadcn-bootstrap examples in `node_modules/shadcn-bootstrap/dist/registry/<component>/`.
+For whole pages and page sections (login, dashboard, settings, marketing and more), copy the body of a
+block's plain HTML page in `node_modules/shadcn-bootstrap/dist/registry/blocks/<name>/html/`; those pages
+link their CSS and JS from the CDN, which the templates already load from `static/`.
+
+Light and dark mode follow the operating system; set `data-bs-theme="light"` or `"dark"` on `<html>`
+to force one. shadcn-bootstrap needs a recent browser (Chrome/Edge 138+, Firefox 147+, Safari 26+),
+and it is built on Bootstrap 6, which is still in alpha.
 
 ```bash
 make npm-install            # install all npm packages
 make npm-install <package>  # install a specific package
-make npm-dev                # rebuild the CSS whenever templates change (local development)
+make npm-dev                # rebuild site.css whenever assets/styles/ changes (local development)
 make npm-build              # minified CSS + vendored libraries (production)
 ```
+
+Versions track the newest releases (`bootstrap` `^6.0.0-alpha.2`, `shadcn-bootstrap` `latest`).
+`.npmrc` sets `min-release-age=7`, so npm installs third-party releases only once they are a week old;
+`shadcn-bootstrap` is exempt (`min-release-age-exclude`), so its newest release installs straight away.
 
 `static/css/` and `static/vendor/` are git-ignored build outputs; the Docker image builds them in its
 first stage.
@@ -324,24 +382,27 @@ Configuration is read from environment variables (via `.env` locally). `make ini
 |----------|---------|---------|
 | `SECRET_KEY` | insecure dev key | Django secret key. **Set a strong value in production.** |
 | `DEBUG` | `True` | Debug mode. **Must be `False` in production** (or use `config.settings.prod`). |
-| `ALLOWED_HOSTS` | `*` | Comma-separated allowed hosts. Restrict in production. |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` | Comma-separated allowed hosts. Add your LAN IP to reach the dev server from another device. Production requires explicit domains (`*` is refused). |
+| `ACCOUNT_EMAIL_VERIFICATION_ENABLED` | `True` | Users must confirm their email address before signing in. `False` lets them sign in unconfirmed. Replaces `ACCOUNT_EMAIL_VERIFICATION` from before 0.3.0: settings refuse to load while the old variable is set, so remove it when upgrading. |
+| `ACCOUNT_LOGIN_BY_CODE_ENABLED` | same as `ACCOUNT_EMAIL_VERIFICATION_ENABLED` | "Sign in with a code" by email. Off by default when verification is off, since unconfirmed addresses could then log someone into the wrong account. |
 | `DATABASE_URL` | *(unset → SQLite)* | Postgres connection string in production. |
 | `REDIS_URL` | *(unset → `redis://localhost:6379/0`)* | Cache. Required in production. |
 | `DEV_SUPERUSER_EMAIL` / `DEV_SUPERUSER_PASSWORD` | `admin@example.com` / `admin` | Auto-created dev superuser (DEBUG only). |
 | `ENABLE_DEBUG_TOOLBAR` | `False`¹ | Django Debug Toolbar (disabled during tests). |
-| `LOGINOUT_SERVER` | *(unset)* | Restrict the toolbar's "Login / out" panel to one client IP (optional). |
+| `LOGINOUT_SERVER` | `127.0.0.1` | The only client IP allowed to use the toolbar's "Login / out" panel. Set it to the gateway IP when running the dev server in Docker or a VM. |
 | `EMAIL_BACKEND` | console in `DEBUG`, else SMTP | Override to force a specific backend. |
 | `RESEND_API_KEY` | *(empty)* | Resend API key, used as the SMTP password. Required to send real mail. |
 | `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` | `smtp.resend.com` / `587` / `resend` | Override to use another SMTP provider. |
 | `DJANGO_PORT` | `8000` | Dev server port. |
 | `POSTGRES_PORT` / `REDIS_PORT` | `5432` / `6379` | Docker service ports. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | *(empty)* | Google OAuth client for "Sign in with Google". Google stays off until both are set. See [Sign in with Google](#sign-in-with-google). |
 | `FRONTEND_URL` | `http://localhost:3000` | Front end that account-email links point at when `HEADLESS_ONLY` is on. |
 
 ¹ `.env.example` ships with `ENABLE_DEBUG_TOOLBAR=True` for convenience.
 
 <!-- >>> web -->
-The web front end also reads two optional variables: `UMAMI_WEBSITE_ID` (Umami site analytics) and
-`TURNSTILE_KEY` / `TURNSTILE_SECRET` (Cloudflare Turnstile on the signup form).
+The web front end also reads two optional variables: `UMAMI_WEBSITE_ID` and `UMAMI_SCRIPT_URL` (Umami site
+analytics, loaded only when both are set, pointing at an Umami instance you control).
 <!-- <<< web -->
 
 > Never commit `.env` — it's git-ignored. See `.env.example` for the full, annotated list.
@@ -375,7 +436,7 @@ Docker Compose runs a production-ready stack — **Postgres, Redis, and a gunico
 The web service runs from one image built from `Dockerfile` with
 `DJANGO_SETTINGS_MODULE=config.settings.prod`.
 <!-- >>> web -->
-It is a multi-stage build: the first stage compiles the CSS with the Tailwind CLI, the second installs
+It is a multi-stage build: the first stage compiles the CSS with Sass, the second installs
 the production Python dependencies and copies the built assets in.
 <!-- <<< web -->
 
@@ -447,6 +508,7 @@ released under the MIT license; see `LICENSE`.
 <!-- References -->
 
 [django-allauth]: https://docs.allauth.org/
+[google-credentials]: https://console.cloud.google.com/apis/credentials
 [uv]: https://docs.astral.sh/uv/
 [uv-install]: https://docs.astral.sh/uv/getting-started/installation/
 [follow-these-instructions]: https://stackoverflow.com/a/57042516/8207
@@ -467,8 +529,9 @@ released under the MIT license; see `LICENSE`.
 <!-- >>> web -->
 [node-js]: https://nodejs.org/
 [localhost]: http://localhost:8000/
-[tailwind-cli]: https://tailwindcss.com/docs/installation/tailwind-cli
+[dart-sass]: https://sass-lang.com/dart-sass/
 <!-- <<< web -->
+[shadcn-bootstrap]: https://github.com/achingachris/shadcn-bootstrap
 <!-- >>> starter -->
 [django-starter-cdc]: https://pypi.org/project/django-starter-cdc/
 [cli-readme-md]: cli/README.md

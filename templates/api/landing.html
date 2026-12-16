@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% load i18n %}
+
+{% comment %}
+  Links to the API docs. Served at /api/, and at / in API-only projects (see config/urls.py). API-only projects
+  load shadcn-bootstrap from the CDN without site.css (see base.html): use only Bootstrap 6 / shadcn-bootstrap classes.
+{% endcomment %}
+{% block body %}
+  <section class="container d-flex justify-content-center py-12">
+    <div class="card w-100">
+      <div class="card-header">
+        <h1 class="card-title">{{ request.get_host }}</h1>
+        <p class="card-description">{% translate "This server provides a REST API. Start with the documentation below." %}</p>
+      </div>
+      <div class="card-body d-grid gap-3">
+        <a class="btn btn-solid theme-primary" href="{% url 'swagger-ui' %}">{% translate "API docs (Swagger UI)" %}</a>
+        <a class="btn btn-outline" href="{% url 'redoc' %}">{% translate "API docs (ReDoc)" %}</a>
+        {% url 'headless:openapi_html' as auth_spec_url %}
+        {% if auth_spec_url %}
+          <a class="btn btn-outline" href="{{ auth_spec_url }}">{% translate "Authentication API docs" %}</a>
+        {% endif %}
+        <a class="btn btn-text" href="{% url 'admin:index' %}">{% translate "Admin" %}</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

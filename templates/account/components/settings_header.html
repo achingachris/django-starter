@@ -1,0 +1,11 @@
+{% load i18n %}
+
+{% comment %}
+  Page header for the signed-in account pages, as in shadcn-bootstrap's settings blocks.
+  Include with title="..." and description="...".
+{% endcomment %}
+<header class="border-bottom pb-4 mb-5">
+  <p class="fg-3 small mb-1">{% translate "Settings" %}</p>
+  <h1 class="settings-title h2 mb-1">{{ title }}</h1>
+  <p class="fg-3 mb-0">{{ description }}</p>
+</header>

@@ -1,0 +1,19 @@
+{% load allauth %}
+
+{% comment %}
+  Fields and actions laid out like shadcn-bootstrap's auth blocks: a field group, then the buttons
+  stacked full width in a final form field.
+{% endcomment %}
+<form method="{{ attrs.method }}"
+      {% if attrs.action %}action="{{ attrs.action }}"{% endif %}>
+  <div class="field-group">
+    {% slot body %}
+    {% endslot %}
+    {% if slots.actions %}
+      <div class="form-field" role="group">
+        {% slot actions %}
+        {% endslot %}
+      </div>
+    {% endif %}
+  </div>
+</form>

@@ -2,15 +2,19 @@
 
 {% load i18n %}
 
+{% block page_title %}
+  {% translate "Offline" %}
+{% endblock %}
 {% block body %}
-  <section class="section">
-    <div class="container flex flex-col items-center justify-center text-center py-24">
-      <i class="fa fa-wifi text-5xl mb-4 opacity-40"></i>
-      <h1 class="text-3xl font-bold mb-2">{% translate "You're offline" %}</h1>
-      <p class="mb-6 opacity-70">
-        {% translate "It looks like you've lost your internet connection. Some pages you've already visited may still be available." %}
-      </p>
-      <button class="btn btn-primary" onclick="window.location.reload()">{% translate "Try Again" %}</button>
-    </div>
+  <section class="container d-flex flex-column align-items-center justify-content-center text-center py-12">
+    <i class="fa fa-wifi fs-5xl mb-5 fg-3" aria-hidden="true"></i>
+    <h1 class="fs-3xl fw-bold mb-3">{% translate "You're offline" %}</h1>
+    <p class="mb-7 fg-3">
+      {% translate "It looks like you've lost your internet connection. Some pages you've already visited may still be available." %}
+    </p>
+    <button type="button"
+            class="btn btn-solid theme-primary"
+            x-data
+            @click="location.reload()">{% translate "Try again" %}</button>
   </section>
 {% endblock %}

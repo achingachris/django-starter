@@ -93,12 +93,12 @@ make uv run '<command> <args>'  # Run a Python command
 make npm-install      # Install npm packages
 make npm-install package-name  # Install specific package
 make npm-uninstall package-name  # Uninstall package
-make npm-dev          # Rebuild the CSS whenever templates change (Tailwind CLI --watch)
+make npm-dev          # Rebuild site.css whenever assets/styles/ changes (sass --watch)
 make npm-build        # Build the minified CSS and copy vendored JS/fonts into static/
 ```
 
-Note: new Tailwind classes only show up after a rebuild, so run `make npm-dev` in a second
-terminal while editing templates. The last built CSS keeps serving when the watcher is off.
+Note: template edits need no CSS rebuild (Bootstrap ships every utility). Run `make npm-dev` only while
+editing `assets/styles/`; after changing `bootstrap.scss`, run `make npm-build`.
 
 <!-- <<< web -->
 ### Creating a new app

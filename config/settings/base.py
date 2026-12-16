@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
@@ -35,8 +36,9 @@ SECRET_KEY = env("SECRET_KEY", default="django-insecure-2iEsfxzHLTfdRLJ3rpxS5iaB
 DEBUG = env.bool("DEBUG", default=True)
 ENABLE_DEBUG_TOOLBAR = env.bool("ENABLE_DEBUG_TOOLBAR", default=False) and "test" not in sys.argv
 
-# Note: It is not recommended to set ALLOWED_HOSTS to "*" in production
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
+# Defaults to local addresses only. Set ALLOWED_HOSTS to reach the dev server from another device;
+# never use "*" in production (prod.py refuses it).
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "[::1]"])
 
 
 # Application definition
@@ -63,6 +65,7 @@ THIRD_PARTY_APPS = [
     "allauth",  # allauth account/registration management
     "allauth.account",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "allauth.headless",
     # >>> web
     "django_htmx",
@@ -122,14 +125,15 @@ if ENABLE_DEBUG_TOOLBAR:
     from debug_toolbar.settings import PANELS_DEFAULTS
 
     INSTALLED_APPS.append("loginout_panel")
-    DEBUG_TOOLBAR_PANELS = ["loginout_panel.panel.LoginOutPanel", *PANELS_DEFAULTS]
+    # apps.utils.panels.LoginOutPanel fixes a crash in the package's panel on AJAX requests.
+    DEBUG_TOOLBAR_PANELS = ["apps.utils.panels.LoginOutPanel", *PANELS_DEFAULTS]
     # The account to log in as. Matched against CustomUser.USERNAME_FIELD, which
     # is where `apps/web` runserver stores the dev superuser's email.
     LOGINOUT_USERNAME = env("DEV_SUPERUSER_EMAIL", default="admin@example.com")
-    # Optional extra allowlist: restrict the endpoints to a single client IP.
-    # Left unset by default so the panel keeps working from a Docker gateway IP.
-    if env("LOGINOUT_SERVER", default=None):
-        LOGINOUT_SERVER = env("LOGINOUT_SERVER")
+    # Extra allowlist: the passwordless login only works from this client IP. INTERNAL_IPS above
+    # also admits gateway addresses (e.g. your LAN router), so keep this on loopback unless you run
+    # the dev server in Docker or a VM, then set LOGINOUT_SERVER to that gateway IP.
+    LOGINOUT_SERVER = env("LOGINOUT_SERVER", default="127.0.0.1")
 
 # >>> web
 # add browser reload only in debug mode
@@ -252,18 +256,51 @@ ACCOUNT_SIGNUP_FORM_HONEYPOT_FIELD = "phone_number_x"
 ACCOUNT_SESSION_REMEMBER = True
 ACCOUNT_LOGOUT_ON_GET = False
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
-ACCOUNT_LOGIN_BY_CODE_ENABLED = True
 ACCOUNT_USER_DISPLAY = lambda user: user.get_display_name()  # noqa: E731
+
+# Email verification: on by default, so users must confirm their address before signing in and an
+# unconfirmed address can never be used to log in to someone else's account. Set
+# ACCOUNT_EMAIL_VERIFICATION_ENABLED=False to let users sign in without confirming.
+# Releases before 0.3.0 read ACCOUNT_EMAIL_VERIFICATION (none/optional/mandatory) instead. Refuse to start
+# while it is still set, rather than ignore it: a deployment that had verification off would otherwise switch
+# to mandatory verification on upgrade and lock out its unverified users.
+if "ACCOUNT_EMAIL_VERIFICATION" in os.environ:
+    raise ImproperlyConfigured(
+        "ACCOUNT_EMAIL_VERIFICATION is no longer read. Remove it and set "
+        "ACCOUNT_EMAIL_VERIFICATION_ENABLED=True (mandatory verification) or False (no verification)."
+    )
+ACCOUNT_EMAIL_VERIFICATION_ENABLED = env.bool("ACCOUNT_EMAIL_VERIFICATION_ENABLED", default=True)
+ACCOUNT_EMAIL_VERIFICATION = "mandatory" if ACCOUNT_EMAIL_VERIFICATION_ENABLED else "none"
+# "Sign in with a code" mails a one-time code to the address. It follows the verification toggle by
+# default, because without verified addresses a code could log someone into the wrong account.
+ACCOUNT_LOGIN_BY_CODE_ENABLED = env.bool("ACCOUNT_LOGIN_BY_CODE_ENABLED", default=ACCOUNT_EMAIL_VERIFICATION_ENABLED)
+
+# Social login. Google is offered on the sign-in and sign-up pages once GOOGLE_CLIENT_ID and
+# GOOGLE_CLIENT_SECRET are set; without them it stays hidden. See README.md "Sign in with Google".
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APPS": (
+            [{"client_id": GOOGLE_CLIENT_ID, "secret": GOOGLE_CLIENT_SECRET}]
+            if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET
+            else []
+        ),
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "OAUTH_PKCE_ENABLED": True,
+    },
+}
+# Google only returns verified addresses, so a Google sign-in with the email of an existing account
+# signs in to that account and links Google to it, instead of failing on the duplicate email.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # >>> web
 ACCOUNT_FORMS = {
     "signup": "apps.users.forms.TermsSignupForm",
 }
 # <<< web
-
-# User signup configuration: change to "mandatory" to require users to confirm email before signing in.
-# or "optional" to send confirmation emails but not require them
-ACCOUNT_EMAIL_VERIFICATION = env("ACCOUNT_EMAIL_VERIFICATION", default="none")
 
 AUTHENTICATION_BACKENDS = (
     # Needed to login by username in Django admin, regardless of `allauth`
@@ -293,12 +330,6 @@ HEADLESS_FRONTEND_URLS = (
 )
 # Serves the auth API's OpenAPI spec at /_allauth/openapi.html (and .json/.yaml).
 HEADLESS_SERVE_SPECIFICATION = DEBUG
-# >>> web
-
-# For turnstile captchas
-TURNSTILE_KEY = env("TURNSTILE_KEY", default=None)
-TURNSTILE_SECRET = env("TURNSTILE_SECRET", default=None)
-# <<< web
 
 
 # Internationalization
@@ -348,9 +379,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 # Email setup
 
-# default email used by your server
-SERVER_EMAIL = env("SERVER_EMAIL", default="noreply@localhost:8000")
+# The address emails are sent from, and the one error reports to ADMINS come from (defaults to the same).
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="achinga.chris@gmail.com")
+SERVER_EMAIL = env("SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
 
 # Outbound mail is sent over SMTP, defaulting to Resend (https://resend.com).
 #
@@ -387,8 +418,9 @@ SITE_ID = 1
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
-        # Lets app clients call DRF views with the X-Session-Token issued by allauth headless.
-        "allauth.headless.contrib.rest_framework.authentication.XSessionTokenAuthentication",
+        # Lets app clients call DRF views with the X-Session-Token issued by allauth headless,
+        # rejecting tokens whose session predates a password change or reset.
+        "apps.users.authentication.VerifiedXSessionTokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -455,8 +487,10 @@ USE_HTTPS_IN_ABSOLUTE_URLS = env.bool("USE_HTTPS_IN_ABSOLUTE_URLS", default=Fals
 ADMINS = ["achinga.chris@gmail.com"]
 # >>> web
 
-# Umami website ID used by the shared site analytics script.
+# Umami analytics is opt-in: the script loads only when both are set, to an Umami instance you control
+# (UMAMI_SCRIPT_URL is the full script URL, e.g. https://analytics.example.com/script.js).
 UMAMI_WEBSITE_ID = env("UMAMI_WEBSITE_ID", default="")
+UMAMI_SCRIPT_URL = env("UMAMI_SCRIPT_URL", default="")
 # <<< web
 
 
@@ -481,10 +515,6 @@ LOGGING = {
         "apps": {
             "handlers": ["console"],
             "level": env("CHRISDEVCODE_LOG_LEVEL", default="INFO"),
-        },
-        "pegasus": {
-            "handlers": ["console"],
-            "level": env("PEGASUS_LOG_LEVEL", default="DEBUG"),
         },
     },
 }

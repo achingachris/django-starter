@@ -1,82 +1,99 @@
 {% extends "web/app/app_base.html" %}
 
 {% load i18n %}
-{% load static %}
 
 {% block app %}
-  {# ---- Session header: eyebrow + welcome, avatar, role badge ---- #}
-  <section class="app-card !pb-6">
-    <div class="flex items-start justify-between gap-6 flex-wrap">
+  <div class="d-grid gap-7">
+    {# ---- Session header: eyebrow + welcome, avatar, role badge ---- #}
+    <section class="d-flex align-items-start justify-content-between gap-7 flex-wrap">
       <div>
-        <p class="text-xs tracking-[0.2em] uppercase text-gray-500 mb-2">{% translate "Session" %}</p>
-        <h1 class="text-3xl font-bold mb-1">{% blocktranslate with name=user.first_name|default:user.email %}Welcome back, {{ name }}{% endblocktranslate %}</h1>
-        <p class="text-gray-500">{% translate "Here's where things stand." %}</p>
+        <p class="fs-xs text-uppercase eyebrow fg-3 mb-2">{% translate "Session" %}</p>
+        <h1 class="fs-3xl fw-bold mb-1">{% blocktranslate with name=user.first_name|default:user.email %}Welcome back, {{ name }}{% endblocktranslate %}</h1>
+        <p class="fg-3 mb-0">{% translate "Here's where things stand." %}</p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
         <img src="{{ user.avatar_url }}"
              alt=""
-             class="w-14 h-14 rounded-full border border-gray-200 object-cover" />
+             width="56"
+             height="56"
+             class="rounded-circle border object-fit-cover" />
         <div>
-          <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium {% if user.is_admin_role %}border-gray-900 bg-gray-900 text-white{% else %}border-gray-200 bg-gray-100 text-gray-700{% endif %}">
-            {{ user.role_display }}
-          </span>
-          <p class="text-xs text-gray-500 mt-1">{% translate "Joined" %} {{ user.date_joined|date:"M j, Y" }}</p>
+          <div class="d-flex flex-wrap gap-1">{% include "web/components/role_badges.html" with member=user %}</div>
+          <p class="fs-xs fg-3 mt-1 mb-0">
+            {% blocktranslate trimmed with date=user.date_joined|date:"M j, Y" %}
+              Joined {{ date }}
+            {% endblocktranslate %}
+          </p>
         </div>
-      </div>
-    </div>
-  </section>
-  {# ---- Signature element: terminal-style status readout ---- #}
-  <section class="app-card !pt-2">
-    <div class="rounded-lg border border-gray-200 bg-gray-50 font-mono text-sm overflow-hidden">
-      <div class="px-4 py-2 border-b border-gray-200 flex items-center gap-2 text-gray-500">
-        <span class="w-2 h-2 rounded-full bg-red-400"></span>
-        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span class="w-2 h-2 rounded-full bg-green-400"></span>
-        <span class="ml-2 text-xs">{% translate "account status" %}</span>
-      </div>
-      <div class="p-4 space-y-1.5">
-        <div class="flex gap-3"><span class="text-green-600">&gt;</span><span class="text-gray-500 w-32 shrink-0">auth</span><span>ok — signed in as {{ user.email }}</span></div>
-        <div class="flex gap-3"><span class="text-green-600">&gt;</span><span class="text-gray-500 w-32 shrink-0">role</span><span>{{ user.role }}{% if user.is_superuser %} (superuser){% endif %}</span></div>
-        <div class="flex gap-3"><span class="text-green-600">&gt;</span><span class="text-gray-500 w-32 shrink-0">email verified</span><span>{% if user.has_verified_email %}yes{% else %}<span class="text-amber-600">no</span> — <a href="{% url 'account_email' %}" class="underline">{% translate "verify your email" %}</a>{% endif %}</span></div>
-        <div class="flex gap-3"><span class="text-green-600">&gt;</span><span class="text-gray-500 w-32 shrink-0">last login</span><span>{{ user.last_login|date:"M j, Y, g:i A"|default:"this is your first login" }}</span></div>
-      </div>
-    </div>
-  </section>
-  {# ---- Quick actions: real routes, not filler ---- #}
-  <section class="app-card !pt-2">
-    <h2 class="text-xs tracking-[0.2em] uppercase text-gray-500 mb-3">{% translate "Quick actions" %}</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <a href="{% url 'users:user_profile' %}"
-         class="rounded-lg border border-gray-200 hover:border-gray-900 transition-colors p-4">
-        <i class="fa fa-user-circle text-xl mb-2 text-gray-900"></i>
-        <p class="font-semibold">{% translate "Edit profile" %}</p>
-        <p class="text-xs text-gray-500">{% translate "Update your name and avatar" %}</p>
-      </a>
-      <a href="{% url 'account_change_password' %}"
-         class="rounded-lg border border-gray-200 hover:border-gray-900 transition-colors p-4">
-        <i class="fa fa-key text-xl mb-2 text-gray-900"></i>
-        <p class="font-semibold">{% translate "Change password" %}</p>
-        <p class="text-xs text-gray-500">{% translate "Keep your account secure" %}</p>
-      </a>
-      <button id="pwa-install-button"
-              type="button"
-              class="rounded-lg border border-gray-200 hover:border-gray-900 transition-colors p-4 text-left cursor-pointer hidden">
-        <i class="fa fa-download text-xl mb-2 text-gray-900"></i>
-        <p class="font-semibold">{% translate "Install app" %}</p>
-        <p class="text-xs text-gray-500">{% translate "Add to your home screen, works offline" %}</p>
-      </button>
-    </div>
-  </section>
-  {# ---- Admin-only snapshot ---- #}
-  {% if user.is_admin_role %}
-    <section class="app-card !pt-2">
-      <div class="rounded-lg border border-gray-900/20 bg-gray-50 p-4 flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <p class="text-xs tracking-[0.2em] uppercase text-gray-500 mb-1">{% translate "Admin" %}</p>
-          <p class="text-sm text-gray-600">{% translate "You have access to the full user list and role management." %}</p>
-        </div>
-        <a href="{% url 'web:admin_dashboard' %}" class="btn btn-primary btn-sm">{% translate "Open admin dashboard" %} →</a>
       </div>
     </section>
-  {% endif %}
+    {# ---- Signature element: terminal-style status readout ---- #}
+    <section class="card overflow-hidden font-monospace small">
+      <div class="px-5 py-3 border-bottom bg-2 d-flex align-items-center gap-2 fg-3">
+        <span class="status-dot bg-danger" aria-hidden="true"></span>
+        <span class="status-dot bg-warning" aria-hidden="true"></span>
+        <span class="status-dot bg-success" aria-hidden="true"></span>
+        <span class="ms-2 fs-xs">{% translate "account status" %}</span>
+      </div>
+      <div class="p-5 d-grid gap-2">
+        <div class="d-flex gap-3">
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "auth" %}</span><span>{% blocktranslate trimmed with email=user.email %}ok — signed in as {{ email }}{% endblocktranslate %}</span>
+        </div>
+        <div class="d-flex gap-3">
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "role" %}</span><span>{{ user.role_display }}{% if user.is_superuser %} ({% translate "superuser" %}){% endif %}</span>
+        </div>
+        <div class="d-flex gap-3">
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "email verified" %}</span><span>{% if user.has_verified_email %}{% translate "yes" %}{% else %}<span class="fg-warning">{% translate "no" %}</span> — <a href="{% url 'account_email' %}">{% translate "verify your email" %}</a>{% endif %}</span>
+        </div>
+        <div class="d-flex gap-3">
+          <span class="fg-success">&gt;</span><span class="fg-3 status-label flex-shrink-0">{% translate "last login" %}</span><span>{% if user.last_login %}{{ user.last_login|date:"M j, Y, g:i A" }}{% else %}{% translate "this is your first login" %}{% endif %}</span>
+        </div>
+      </div>
+    </section>
+    {# ---- Quick actions: real routes, not filler ---- #}
+    <section>
+      <h2 class="fs-xs text-uppercase eyebrow fg-3 mb-3">{% translate "Quick actions" %}</h2>
+      <div class="d-grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <a href="{% url 'users:user_profile' %}"
+           class="card card-link text-decoration-none fg-reset">
+          <div class="card-body">
+            <i class="fa fa-user-circle fs-xl mb-2" aria-hidden="true"></i>
+            <p class="fw-semibold mb-0">{% translate "Edit profile" %}</p>
+            <p class="fs-xs fg-3 mb-0">{% translate "Update your name and avatar" %}</p>
+          </div>
+        </a>
+        <a href="{% url 'account_change_password' %}"
+           class="card card-link text-decoration-none fg-reset">
+          <div class="card-body">
+            <i class="fa fa-key fs-xl mb-2" aria-hidden="true"></i>
+            <p class="fw-semibold mb-0">{% translate "Change password" %}</p>
+            <p class="fs-xs fg-3 mb-0">{% translate "Keep your account secure" %}</p>
+          </div>
+        </a>
+        <button data-pwa-install
+                type="button"
+                class="card card-link text-start"
+                hidden>
+          <span class="card-body d-block">
+            <i class="fa fa-download fs-xl mb-2" aria-hidden="true"></i>
+            <span class="d-block fw-semibold">{% translate "Install app" %}</span>
+            <span class="d-block fs-xs fg-3">{% translate "Add to your home screen, works offline" %}</span>
+          </span>
+        </button>
+      </div>
+    </section>
+    {# ---- Admin-only snapshot ---- #}
+    {% if user.is_admin_role %}
+      <section class="card bg-2">
+        <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div>
+            <p class="fs-xs text-uppercase eyebrow fg-3 mb-1">{% translate "Admin" %}</p>
+            <p class="small fg-3 mb-0">{% translate "You have access to the full user list and role management." %}</p>
+          </div>
+          <a href="{% url 'web:admin_dashboard' %}"
+             class="btn btn-solid theme-primary btn-sm">{% translate "Open admin dashboard" %} <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    {% endif %}
+  </div>
 {% endblock %}

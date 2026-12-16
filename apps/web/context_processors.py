@@ -16,8 +16,8 @@ def project_meta(request):
         "page_title": "",
         "page_description": "",
         "page_image": "",
-        "turnstile_key": getattr(settings, "TURNSTILE_KEY", None),
         "umami_website_id": settings.UMAMI_WEBSITE_ID,
+        "umami_script_url": settings.UMAMI_SCRIPT_URL,
     }
 
 
@@ -25,7 +25,7 @@ def csrf_settings(request):
     """
     Exposes the configured CSRF cookie name to templates so front-end JS can
     read the correct cookie regardless of how CSRF_COOKIE_NAME is set. See
-    base.html (the <meta> tag) and assets/javascript/csrf.js.
+    templates/web/base.html (the <meta> tag) and static/javascript/site.js.
     """
     return {
         "csrf_cookie_name": settings.CSRF_COOKIE_NAME,

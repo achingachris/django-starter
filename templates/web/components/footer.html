@@ -1,14 +1,20 @@
 {% load i18n %}
 
-<footer class="mt-16 border-t border-gray-200 p-6 text-center text-gray-500">
-  <div x-data>
-    <p>{{ project_meta.NAME }} — {% translate "Copyright" %} <span x-text="new Date().getFullYear()">2024</span></p>
-    <p class="text-sm">
-      {% blocktranslate trimmed %}
-        adapted from 🦄 Built with <a class="hover:underline"
-    href="https://www.saaspegasus.com/"
-    target="_blank">SaaS Pegasus</a> by chris achinga
-      {% endblocktranslate %}
-    </p>
+{% comment %}
+  Site footer: shadcn-bootstrap's Footer 02 block (a footer that floats inset from the page edges and
+  stays at the bottom while the page scrolls).
+  Source: node_modules/shadcn-bootstrap/dist/registry/blocks/footer-02/html/footer-02.html.
+{% endcomment %}
+<footer class="footer footer-floating">
+  <div class="footer-bottom">
+    <p class="footer-copyright">© {% now "Y" %} {{ project_meta.NAME }}</p>
+    <ul class="footer-list">
+      <li>
+        <a class="footer-link" href="{% url 'api_landing' %}">{% translate "API docs" %}</a>
+      </li>
+      <li>
+        <a class="footer-link" href="{% url 'web:terms' %}">{% translate "Terms" %}</a>
+      </li>
+    </ul>
   </div>
 </footer>

@@ -19,41 +19,35 @@ def render_field(form_field, **attrs):
     return render_function(form_field, **attrs)
 
 
+# A labelled field: text-like inputs and selects share this layout.
+LABELLED_FIELD_TEMPLATE = """<div class="form-field" {% include "django/forms/attrs.html" %}>
+  <label class="form-label" for="{{ form_field.id_for_label }}">{{ form_field.label }}</label>
+  {{ form_field }}
+  <small class="form-text">{{ form_field.help_text|safe }}</small>
+  {{ form_field.errors }}
+</div>
+"""
+
+
 @register.simple_tag
 def render_text_input(form_field, **attrs):
-    TEXT_INPUT_TEMPLATE = """<div class="w-full mt-2" {% include "django/forms/attrs.html" %}>
-      <label class="block mb-1 font-bold" for="{{ form_field.id_for_label }}">{{ form_field.label }}</label>
-      {{ form_field }}
-      <small class="text-gray-500">{{ form_field.help_text|safe }}</small>
-      {{ form_field.errors }}
-    </div>
-    """
-    return _render_field(TEXT_INPUT_TEMPLATE, form_field, **attrs)
+    return _render_field(LABELLED_FIELD_TEMPLATE, form_field, **attrs)
 
 
 @register.simple_tag
 def render_select_input(form_field, **attrs):
-    SELECT_INPUT_TEMPLATE = """<div class="w-full mt-2" {% include "django/forms/attrs.html" %}>
-      <label class="block mb-1 font-bold" for="{{ form_field.id_for_label }}">{{ form_field.label }}</label>
-      {{ form_field }}
-      <small class="text-gray-500">{{ form_field.help_text|safe }}</small>
-      {{ form_field.errors }}
-    </div>
-    """
-    return _render_field(SELECT_INPUT_TEMPLATE, form_field, **attrs)
+    return _render_field(LABELLED_FIELD_TEMPLATE, form_field, **attrs)
 
 
 @register.simple_tag
 def render_checkbox_input(form_field, **attrs):
     CHECKBOX_INPUT_TEMPLATE = """
-    <div class="w-full mt-2" {% include "django/forms/attrs.html" %}>
-      <div>
-        <label class="font-bold cursor-pointer flex items-center gap-2">
-          {{ form_field }}
-          {{ form_field.label }}
-        </label>
-      </div>
-      <small class="text-gray-500">{{ form_field.help_text|safe }}</small>
+    <div class="form-field" {% include "django/forms/attrs.html" %}>
+      <label class="form-label d-flex align-items-center gap-2">
+        {{ form_field }}
+        {{ form_field.label }}
+      </label>
+      <small class="form-text">{{ form_field.help_text|safe }}</small>
       {{ form_field.errors }}
     </div>
     """

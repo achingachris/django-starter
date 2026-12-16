@@ -1,6 +1,10 @@
 {% load allauth %}
 
-<h1 class="text-3xl font-bold mb-2">
+{% comment %}
+  Allauth's built-in pages: the heading inside the auth card, styled like the card titles in
+  templates/account/base.html.
+{% endcomment %}
+<h1 class="card-title fs-lg text-center mb-2">
   {% slot default %}
   {% endslot %}
 </h1>

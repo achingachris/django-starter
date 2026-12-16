@@ -1,10 +1,13 @@
-{% extends 'error_base.html' %}
+{% extends "error_base.html" %}
 
 {% load i18n %}
 
-{% block error_details %}
-  <h1 class="text-3xl font-bold mb-2">{% translate "Shucks. We couldn't find that." %}</h1>
-  <h2 class="text-xl mb-1">
-    {% translate "If you think this page should exist, double-check that you are signed in as the right person." %}
-  </h2>
+{% block page_title %}
+  {% translate "Page not found" %}
+{% endblock %}
+{% block error_title %}
+  {% translate "Shucks. We couldn't find that." %}
+{% endblock %}
+{% block error_description %}
+  {% translate "If you think this page should exist, double-check that you are signed in as the right person." %}
 {% endblock %}

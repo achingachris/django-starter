@@ -1,46 +1,52 @@
 {% load i18n %}
 
-<li class="nav-title">{% translate "Application" %}</li>
-<li>
+<li class="nav-item mt-3">
+  <span class="fs-xs fw-medium fg-3 px-3">{% translate "Application" %}</span>
+</li>
+<li class="nav-item">
   <a href="{% url 'web:home' %}"
-     class="nav-link {% if active_tab == 'dashboard' %}nav-link-active{% endif %}">
-    <i class="fa fa-home h-4 w-4"></i>
+     class="nav-link {% if active_tab == 'dashboard' %}active{% endif %}">
+    <i class="fa fa-home"></i>
     {% translate "Dashboard" %}
   </a>
 </li>
 {% if not user.is_anonymous %}
-  <li class="nav-title">{% translate "My Account" %}</li>
-  <li>
+  <li class="nav-item mt-3">
+    <span class="fs-xs fw-medium fg-3 px-3">{% translate "My Account" %}</span>
+  </li>
+  <li class="nav-item">
     <a href="{% url 'users:user_profile' %}"
-       class="nav-link {% if active_tab == 'profile' %}nav-link-active{% endif %}">
-      <i class="fa fa-user h-4 w-4"></i>
+       class="nav-link {% if active_tab == 'profile' %}active{% endif %}">
+      <i class="fa fa-user"></i>
       {% translate "Profile" %}
     </a>
   </li>
   {% if user.has_usable_password %}
-    <li>
+    <li class="nav-item">
       <a href="{% url 'account_change_password' %}"
-         class="nav-link {% if 'accounts/password/change' in request.path %}nav-link-active{% endif %}">
-        <i class="fa fa-unlock-alt h-4 w-4"></i>
+         class="nav-link {% if 'accounts/password/change' in request.path %}active{% endif %}">
+        <i class="fa fa-unlock-alt"></i>
         {% translate "Change Password" %}
       </a>
     </li>
   {% endif %}
-  <li>
+  <li class="nav-item">
     <a href="{% url 'account_logout' %}"
        data-logout-link
-       class="nav-link {% if 'accounts/logout' in request.path %}nav-link-active{% endif %}">
-      <i class="fa fa-sign-out h-4 w-4"></i>
+       class="nav-link {% if 'accounts/logout' in request.path %}active{% endif %}">
+      <i class="fa fa-sign-out"></i>
       {% translate "Sign out" %}
     </a>
   </li>
 {% endif %}
 {% if user.is_admin_role %}
-  <li class="nav-title">{% translate "Admin" %}</li>
-  <li>
+  <li class="nav-item mt-3">
+    <span class="fs-xs fw-medium fg-3 px-3">{% translate "Admin" %}</span>
+  </li>
+  <li class="nav-item">
     <a href="{% url 'web:admin_dashboard' %}"
-       class="nav-link {% if active_tab == 'admin_dashboard' %}nav-link-active{% endif %}">
-      <i class="fa fa-shield h-4 w-4"></i>
+       class="nav-link {% if active_tab == 'admin_dashboard' %}active{% endif %}">
+      <i class="fa fa-shield"></i>
       {% translate "Admin Dashboard" %}
     </a>
   </li>

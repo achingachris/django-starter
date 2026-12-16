@@ -1,8 +1,13 @@
-{% extends 'error_base.html' %}
+{% extends "error_base.html" %}
 
 {% load i18n %}
 
-{% block error_details %}
-  <h1 class="text-3xl font-bold mb-2">{% translate "Oops. You don't have permission to do that." %}</h1>
-  <h2 class="text-xl mb-1">{% translate "If you think this is a mistake, contact support." %}</h2>
+{% block page_title %}
+  {% translate "Permission denied" %}
+{% endblock %}
+{% block error_title %}
+  {% translate "Oops. You don't have permission to do that." %}
+{% endblock %}
+{% block error_description %}
+  {% translate "If you think this is a mistake, contact support." %}
 {% endblock %}

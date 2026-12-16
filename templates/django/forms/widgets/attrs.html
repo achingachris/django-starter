@@ -1,0 +1,5 @@
+{% comment %}
+  Django's widget attributes, minus "class": input.html, select.html and textarea.html write the class
+  attribute themselves (Bootstrap's class plus widget.attrs.class), so including it here would repeat it.
+{% endcomment %}
+{% for name, value in widget.attrs.items %}{% if name != "class" and value is not False %} {{ name }}{% if value is not True %}="{{ value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}

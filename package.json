@@ -3,16 +3,23 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "npm run vendor && tailwindcss -i assets/styles/site.css -o static/css/site.css --minify",
-    "dev": "npm run vendor && tailwindcss -i assets/styles/site.css -o static/css/site.css --watch",
-    "vendor": "mkdir -p static/vendor/fontawesome && cp node_modules/htmx.org/dist/htmx.min.js static/vendor/htmx.min.js && cp node_modules/alpinejs/dist/cdn.min.js static/vendor/alpine.min.js && cp -R node_modules/@fortawesome/fontawesome-free/css node_modules/@fortawesome/fontawesome-free/webfonts static/vendor/fontawesome/"
+    "build": "npm run vendor && npm run build:bootstrap && npm run build:site",
+    "dev": "npm run vendor && npm run build:bootstrap && sass --no-source-map --watch assets/styles/site.scss static/css/site.css",
+    "build:bootstrap": "sass --load-path=node_modules --style=compressed --no-source-map --quiet-deps assets/styles/bootstrap.scss static/css/bootstrap.css && postcss static/css/bootstrap.css --replace --no-map",
+    "build:site": "sass --no-source-map --style=compressed assets/styles/site.scss static/css/site.css",
+    "vendor": "mkdir -p static/vendor/fontawesome && cp node_modules/htmx.org/dist/htmx.min.js static/vendor/htmx.min.js && cp node_modules/alpinejs/dist/cdn.min.js static/vendor/alpine.min.js && cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js static/vendor/bootstrap.bundle.min.js && cp node_modules/shadcn-bootstrap/dist/css/shadcn-bootstrap.min.css static/vendor/shadcn-bootstrap.min.css && cp -R node_modules/@fortawesome/fontawesome-free/css node_modules/@fortawesome/fontawesome-free/webfonts static/vendor/fontawesome/"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.2.0",
-    "@tailwindcss/cli": "^4.3.3",
-    "@tailwindcss/typography": "^0.5.20",
     "alpinejs": "^3.15.11",
+    "bootstrap": "^6.0.0-alpha.2",
     "htmx.org": "^2.0.8",
-    "tailwindcss": "^4.3.2"
+    "shadcn-bootstrap": "^0.0.7"
+  },
+  "devDependencies": {
+    "postcss": "^8.5.0",
+    "postcss-cli": "^12.0.0",
+    "postcss-prefix-custom-properties": "^0.1.0",
+    "sass": "^1.100.0"
   }
 }

@@ -1,14 +1,13 @@
 {% extends "web/base.html" %}
 
-{% load static %}
+{% load i18n %}
 
+{% block page_title %}
+  {% translate "Terms of service" %}
+{% endblock %}
 {% block body %}
-  <section class="section mt-7">
-    <div class="container">
-      <div class="prose max-w-none lg:prose-lg">
-        <h1>Terms Of Service</h1>
-        <p>Your site's terms go here.</p>
-      </div>
-    </div>
+  <section class="container py-9">
+    <h1 class="fs-3xl fw-bold mb-3">{% translate "Terms of service" %}</h1>
+    <p>{% translate "Your site's terms go here." %}</p>
   </section>
 {% endblock %}

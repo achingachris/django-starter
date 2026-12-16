@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+# Read-only token: these jobs only check out and test code.
+permissions:
+  contents: read
 # Cancel superseded runs when new commits are pushed to the same branch/PR.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
@@ -66,6 +69,17 @@ jobs:
         run: |
           test ! -e package.json || { echo "::error::package.json exists in the API variant."; exit 1; }
           test ! -e templates/web || { echo "::error::templates/web exists in the API variant."; exit 1; }
+          test -e templates/api/landing.html || { echo "::error::The API landing page is missing."; exit 1; }
+          grep -q 'cdn.jsdelivr.net/npm/shadcn-bootstrap' templates/base.html \
+            || { echo "::error::templates/base.html does not load shadcn-bootstrap from the CDN."; exit 1; }
+      - name: Check the full variant serves its own styles
+        if: matrix.variant == 'full'
+        working-directory: ${{ env.DEMO_DIR }}
+        run: |
+          if grep -q 'cdn.jsdelivr.net' templates/base.html; then
+            echo "::error::templates/base.html loads from the CDN in the full variant."
+            exit 1
+          fi
       - name: Install Python dependencies
         working-directory: ${{ env.DEMO_DIR }}
         run: |
