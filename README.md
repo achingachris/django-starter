@@ -383,7 +383,7 @@ Configuration is read from environment variables (via `.env` locally). `make ini
 | `SECRET_KEY` | insecure dev key | Django secret key. **Set a strong value in production.** |
 | `DEBUG` | `True` | Debug mode. **Must be `False` in production** (or use `config.settings.prod`). |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` | Comma-separated allowed hosts. Add your LAN IP to reach the dev server from another device. Production requires explicit domains (`*` is refused). |
-| `ACCOUNT_EMAIL_VERIFICATION_ENABLED` | `True` | Users must confirm their email address before signing in. `False` lets them sign in unconfirmed. |
+| `ACCOUNT_EMAIL_VERIFICATION_ENABLED` | `True` | Users must confirm their email address before signing in. `False` lets them sign in unconfirmed. Replaces `ACCOUNT_EMAIL_VERIFICATION` from before 0.3.0: settings refuse to load while the old variable is set, so remove it when upgrading. |
 | `ACCOUNT_LOGIN_BY_CODE_ENABLED` | same as `ACCOUNT_EMAIL_VERIFICATION_ENABLED` | "Sign in with a code" by email. Off by default when verification is off, since unconfirmed addresses could then log someone into the wrong account. |
 | `DATABASE_URL` | *(unset → SQLite)* | Postgres connection string in production. |
 | `REDIS_URL` | *(unset → `redis://localhost:6379/0`)* | Cache. Required in production. |

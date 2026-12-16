@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
@@ -260,6 +261,14 @@ ACCOUNT_USER_DISPLAY = lambda user: user.get_display_name()  # noqa: E731
 # Email verification: on by default, so users must confirm their address before signing in and an
 # unconfirmed address can never be used to log in to someone else's account. Set
 # ACCOUNT_EMAIL_VERIFICATION_ENABLED=False to let users sign in without confirming.
+# Releases before 0.3.0 read ACCOUNT_EMAIL_VERIFICATION (none/optional/mandatory) instead. Refuse to start
+# while it is still set, rather than ignore it: a deployment that had verification off would otherwise switch
+# to mandatory verification on upgrade and lock out its unverified users.
+if "ACCOUNT_EMAIL_VERIFICATION" in os.environ:
+    raise ImproperlyConfigured(
+        "ACCOUNT_EMAIL_VERIFICATION is no longer read. Remove it and set "
+        "ACCOUNT_EMAIL_VERIFICATION_ENABLED=True (mandatory verification) or False (no verification)."
+    )
 ACCOUNT_EMAIL_VERIFICATION_ENABLED = env.bool("ACCOUNT_EMAIL_VERIFICATION_ENABLED", default=True)
 ACCOUNT_EMAIL_VERIFICATION = "mandatory" if ACCOUNT_EMAIL_VERIFICATION_ENABLED else "none"
 # "Sign in with a code" mails a one-time code to the address. It follows the verification toggle by
