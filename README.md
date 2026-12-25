@@ -466,8 +466,8 @@ make prod-ssh                      # shell into the running web container
 make prod-manage ARGS='migrate'    # run a manage.py command in the web container
 ```
 
-On startup the `web` service **applies migrations and runs `collectstatic` automatically**, then
-serves the app with gunicorn on port `8000`. Static files are served directly by the app via
+Static files are collected into the image when it is built. On startup the `web` service **applies
+migrations automatically**, then serves the app with gunicorn on port `8000`. Static files are served directly by the app via
 [WhiteNoise][] — no separate web server is required (put a
 TLS-terminating reverse proxy in front for HTTPS; the production settings honour the
 `X-Forwarded-Proto` header).
@@ -480,7 +480,7 @@ TLS-terminating reverse proxy in front for HTTPS; the production settings honour
 |---------|---------------|------|
 | `db` | `postgres:17` | Postgres database (persisted in the `postgres_data` volume) |
 | `redis` | `redis:7` | Cache (persisted in `redis_data`) |
-| `web` | `Dockerfile` | Django app under gunicorn on port `8000` (runs migrate + collectstatic on boot) |
+| `web` | `Dockerfile` | Django app under gunicorn on port `8000` (runs migrate on boot; static files are collected at build) |
 
 Uploaded media persists in the `media_files` volume. `MY_UID` / `MY_GID` (in the `Makefile`) set the
 container user/group so files created in mounted volumes belong to your host user rather than `root`.
