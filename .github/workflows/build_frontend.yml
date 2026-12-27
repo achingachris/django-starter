@@ -1,9 +1,19 @@
 name: Build Front End
+# Only runs when a file the build reads has changed.
 on:
   pull_request:
+    paths: &frontend-paths
+      - "assets/**"
+      - "static/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".npmrc"
+      - "postcss.config.mjs"
+      - ".github/workflows/build_frontend.yml"
   push:
     branches:
       - main
+    paths: *frontend-paths
 # Read-only token: these jobs only check out and test code.
 permissions:
   contents: read
