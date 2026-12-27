@@ -20,6 +20,10 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: 3.14
+      # Plugin that makes pre-commit build its hook environments with uv instead of virtualenv + pip. The action
+      # caches those environments, but the cache is missing on most runs (new branch, or unused for 7 days).
+      - name: Install pre-commit-uv
+        run: python -m pip install pre-commit-uv==4.4.7
       - name: Run pre-commit hooks
         uses: pre-commit/action@v3.0.1
   type-check:
