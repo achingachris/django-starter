@@ -497,6 +497,9 @@ make prod-manage ARGS='check --deploy'
 Consider also enabling HSTS (see the commented block in `config/settings/prod.py`) once you're
 confident HTTPS works, and scaling `GUNICORN_WORKERS` in `.env.prod` to `(2 × CPU cores) + 1`.
 
+`gunicorn.conf.py` loads the app once before starting the workers, so they share its memory. Don't open
+database or network connections at import time: the workers would share them.
+
 ---
 
 ## Credits
