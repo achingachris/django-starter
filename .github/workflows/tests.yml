@@ -49,28 +49,6 @@ jobs:
       matrix:
         python-version:
           - '3.14'
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_password
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-      redis:
-        image: redis
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
     steps:
       - uses: actions/checkout@v6
 
@@ -88,9 +66,8 @@ jobs:
         run: |
           uv sync --frozen
 
+      # No Postgres or Redis service containers: config/settings/test.py runs on base.py's SQLite database, and
+      # with DEBUG unset base.py picks the dummy cache, so neither server is ever contacted.
       - name: Run Tests
-        env:
-          DJANGO_DATABASE_USER: postgres
-          DJANGO_DATABASE_PASSWORD: postgres_password
         run: |
           uv run manage.py test --settings=config.settings.test

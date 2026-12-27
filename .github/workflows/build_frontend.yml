@@ -23,7 +23,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+          # Reuse ~/.npm between runs, keyed on package-lock.json.
+          cache: npm
+      # Install exactly what package-lock.json pins; skip the audit and funding requests.
       - name: Install dependencies
-        run: npm install
+        run: npm ci --no-audit --no-fund
       - name: Build Django front end
         run: npm run build
