@@ -1,4 +1,6 @@
 # Dependabot version updates for the three ecosystems in this repo.
+# Monthly, not weekly: each run costs an update job per ecosystem plus the full CI suite for every PR it opens.
+# Security updates are not affected by this schedule; they open as soon as an advisory is published.
 # Docs: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
@@ -7,7 +9,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     groups:
       github-actions:
         patterns:
@@ -17,7 +19,7 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     groups:
       python:
         update-types:
@@ -28,7 +30,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     groups:
       javascript:
         update-types:
