@@ -73,6 +73,15 @@ ruff: ruff-format ruff-lint ## Formatting and linting using Ruff
 type-check: ## Run Python type checking
 	@uv run mypy .
 
+pre-commit: ## Run every pre-commit hook on all files
+	@uv run pre-commit run --all-files
+
+# -k reports every failing check, not just the first. Output is grouped per check where make supports it
+# (4.0+; macOS ships 3.81).
+check: ## Run the pre-commit hooks, type checking and tests at the same time
+	@$(MAKE) --no-print-directory -k -j3 $(if $(filter output-sync,$(.FEATURES)),--output-sync=target) \
+		pre-commit type-check test
+
 # >>> web
 # -----------------------------------------------------------------------------
 # Front end (native npm)
