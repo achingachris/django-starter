@@ -35,8 +35,11 @@ def _notify_admins_of_signup(user):
 
 
 @receiver(pre_save, sender=CustomUser)
-def remove_old_profile_picture_on_change(sender, instance, **kwargs):
+def remove_old_profile_picture_on_change(sender, instance, update_fields=None, **kwargs):
     if not instance.pk:
+        return False
+    # A partial save that leaves the avatar alone (e.g. last_login on every login) needs no lookup of the old file.
+    if update_fields is not None and "avatar" not in update_fields:
         return False
 
     try:
