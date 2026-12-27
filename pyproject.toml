@@ -99,6 +99,7 @@ dev = [
     "django-debug-toolbar",
     "django-watchfiles",
     "pre-commit",
+    "pre-commit-uv",  # builds the hook environments with uv instead of pip
     "ruff>=0.15.6",
     "psycopg[binary]",
     "mypy>=1.18.2",
