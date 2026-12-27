@@ -101,6 +101,8 @@ Every pull request must pass CI, which runs:
 | Django tests (against Postgres + Redis in CI) | `make test` (or `python manage.py test`) |
 | Front-end build (CSS + vendored libraries) | `make npm-build` |
 
+`make check` runs the first three at the same time.
+
 (Run these inside your activated environment; with uv, prefix Python commands with `uv run`.)
 
 ## Code style

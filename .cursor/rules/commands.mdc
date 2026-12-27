@@ -77,6 +77,8 @@ make test ARGS='path.to.test --keepdb'        # Run with options
 make ruff-format      # Format code
 make ruff-lint        # Lint and auto-fix
 make ruff             # Run both format and lint
+make pre-commit       # Run every pre-commit hook on all files
+make check            # Pre-commit hooks, type checking and tests at once; run this before pushing
 ```
 ### Python
 
