@@ -95,6 +95,14 @@ make manage ARGS='command'  # Run any Django management command
 make prod-ssh         # Shell into the running production web container (Docker)
 ```
 
+### Keeping tool calls fast
+
+- While editing, check only what you changed: `uv run pre-commit run --files <paths>` and
+  `make test ARGS='apps.module.tests.test_file'`. Run the full checks once, before pushing.
+- Run independent commands at the same time. For many API calls, use
+  `... | xargs -P 8 -I{} gh api '<path>/{}'` instead of a loop.
+- Don't use `dmypy`: with the django-stubs plugin it reports false errors after a model changes.
+
 ### Database
 
 ```bash
